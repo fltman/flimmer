@@ -1,0 +1,7 @@
+# Lines marked accent:ok per file: a blue that is a category or an identity, not an accent
+# (Tools/check-strings.py, rule 9). The list can only shrink: never add a file, never raise a number.
+App/Sources/Canvas/PromptInfoPanel.swift 1
+App/Sources/Production/ProductionScreen.swift 1
+App/Sources/ScreenplayTools/DramaturgPanel.swift 2
+App/Sources/ScreenplayTools/ScreenplayCastViews.swift 1
+App/Sources/ScreenplayTools/StoryClockPane.swift 1

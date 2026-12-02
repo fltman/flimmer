@@ -1,0 +1,40 @@
+# English words and names the system's word list (/usr/share/dict/words, an old Webster) lacks,
+# one per line, any case (Tools/check-strings.py, rules 5 and 10). Rule 5 reads a literal shaped
+# like a text ("Fetstil", "Avsluta Flimmer?") as Swedish when one of its words is in neither list;
+# a literal made of English words or names is a value or the agent API's English. A name that has
+# å, ä or ö (Jämmer) may stand in an English catalog text (rule 10). Swedish words never go here:
+# a line that must keep one says why with i18n:ok.
+# Names
+ComfyUI
+Gemini
+Glimmer
+Google
+glTF
+Helvetica
+Jämmer
+Luma
+Neue
+Photoshop
+Steadicam
+Suno
+# Words
+animatic
+animatics
+byte
+bytes
+cookie
+coordinator
+cyberpunk
+dramaturg
+lightbox
+makeup
+minimap
+photorealistic
+playhead
+storyboard
+timeline
+ungroup
+unprocessable
+watercolor
+workflow
+workspace

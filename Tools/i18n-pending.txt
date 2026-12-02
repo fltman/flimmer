@@ -1,0 +1,2 @@
+# Files that still have literal user text in the code (Tools/check-strings.py, rule 5).
+# The list can only shrink: take a file out when its texts are in the catalog. Never add one.

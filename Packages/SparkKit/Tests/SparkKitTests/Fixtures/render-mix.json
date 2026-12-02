@@ -1,0 +1,132 @@
+{
+ "fps": 24,
+ "shots": [
+  {
+   "id": "s1",
+   "duration": 2.0
+  },
+  {
+   "id": "s2",
+   "duration": 3.0
+  },
+  {
+   "id": "s3",
+   "duration": null
+  }
+ ],
+ "tracks": [
+  {
+   "id": "T1",
+   "name": "Dialog",
+   "position": 0,
+   "muted": false,
+   "volume": 0.8
+  },
+  {
+   "id": "T2",
+   "name": "Musik",
+   "position": 1,
+   "muted": true,
+   "volume": 0.5
+  },
+  {
+   "id": "T3",
+   "name": "Effekter",
+   "position": 2,
+   "muted": false,
+   "volume": 1.0
+  }
+ ],
+ "clips": [
+  {
+   "id": "a",
+   "file": "tone440.wav",
+   "trackId": "T1",
+   "startTime": 0.5,
+   "endTime": 3.0,
+   "timelineOffset": 0.25,
+   "volume": 0.9,
+   "fadeIn": 0.5,
+   "fadeOut": 0.75
+  },
+  {
+   "id": "b",
+   "file": "tone660.wav",
+   "trackId": "T1",
+   "startTime": 1.0,
+   "endTime": 1.6,
+   "timelineOffset": 3.0,
+   "volume": 1.0,
+   "fadeIn": 0.5,
+   "fadeOut": 0.5
+  },
+  {
+   "id": "c",
+   "file": "tone550.wav",
+   "trackId": "T2",
+   "startTime": 0,
+   "endTime": 2.0,
+   "timelineOffset": 1.0,
+   "volume": 1.0,
+   "fadeIn": 0,
+   "fadeOut": 0
+  },
+  {
+   "id": "d",
+   "file": "tone880.wav",
+   "trackId": "T3",
+   "linkedShotId": "s2",
+   "clipRelativeOffset": 0.5,
+   "startTime": 1.0,
+   "endTime": 2.5,
+   "timelineOffset": 0,
+   "volume": 0.6,
+   "fadeIn": 0,
+   "fadeOut": 0.4
+  },
+  {
+   "id": "e",
+   "file": "tone330.wav",
+   "trackId": "T3",
+   "startTime": 0.2,
+   "endTime": 1.2,
+   "timelineOffset": 5.6,
+   "volume": 1.0,
+   "fadeIn": 0.2,
+   "fadeOut": 0
+  }
+ ],
+ "server": {
+  "a": [
+   "atrim=start=0.5:end=3",
+   "asetpts=PTS-STARTPTS",
+   "afade=t=in:st=0:d=0.5",
+   "afade=t=out:st=1.75:d=0.75",
+   "adelay=250|250",
+   "volume=0.72"
+  ],
+  "b": [
+   "atrim=start=1:end=1.6",
+   "asetpts=PTS-STARTPTS",
+   "afade=t=in:st=0:d=0.3",
+   "afade=t=out:st=0.3:d=0.3",
+   "adelay=3000|3000",
+   "volume=0.8"
+  ],
+  "d": [
+   "atrim=start=1:end=2.5",
+   "asetpts=PTS-STARTPTS",
+   "afade=t=out:st=1.1:d=0.4",
+   "adelay=2500|2500",
+   "volume=0.6"
+  ],
+  "e": [
+   "atrim=start=0.2:end=1.2",
+   "asetpts=PTS-STARTPTS",
+   "afade=t=in:st=0:d=0.2",
+   "adelay=5600|5600",
+   "volume=1"
+  ]
+ },
+ "_comment": "The timeline of PreviewRenderParityTests. `server`: the filters videoproducer's render-filters.ts (mixClips + audioTrackFilters) wrote for it, unchanged; regenerate with the scratch render script if the server's graph changes."
+}

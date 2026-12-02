@@ -1,0 +1,188 @@
+name: Spark
+options:
+  bundleIdPrefix: com.brattoo
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  # Swedish is the source language; English is beside it in the string catalogs
+  # (App/Resources/Localizable.xcstrings and SparkKit's Resources/Localizable.xcstrings, both
+  # found through the targets' source folders). XcodeGen writes knownRegions (Base, en, sv).
+  # See docs/DEVELOPMENT.md, "Språk".
+  developmentLanguage: sv
+  # Sparkle.xcframework is built locally (see the Spark target). Without it Xcode only says
+  # "There is no XCFramework found", before any build phase runs, so generation stops here.
+  preGenCommand: >-
+    test -f Vendor/Sparkle/Sparkle.xcframework/Info.plist ||
+    { echo "error: Vendor/Sparkle/Sparkle.xcframework saknas. Kör Tools/build-sparkle.sh (Sparkle 2.10.1 från källkod, arm64 + arm64e) och sedan xcodegen generate." >&2; exit 1; }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    # Enhanced Security (pointer authentication/arm64e, stack zero-init, typed allocators,
+    # security warnings); project level so every target inherits it.
+    ENABLE_ENHANCED_SECURITY: YES
+# SparkKit is also a Swift package (Packages/SparkKit, used by `swift test`). The app builds
+# it as a framework target so project-level settings such as Enhanced Security (arm64e,
+# pointer authentication) apply to it; Swift packages don't inherit project build settings.
+targets:
+  Spark:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      - App/Resources
+      # Hjälp > Licenser reads it from the bundle (SparkKit's LicenseLibrary).
+      - path: THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    dependencies:
+      - target: SparkKit
+      # Sparkle 2.10.1 (automatic updates), built from pinned source as arm64 + arm64e by
+      # Tools/build-sparkle.sh into the gitignored Vendor/Sparkle/. Its SwiftPM package is a
+      # prebuilt binary without arm64e, which Enhanced Security needs. Xcode embeds the framework
+      # and re-signs it and its helpers (Autoupdate, Updater.app, Installer.xpc, Downloader.xpc).
+      - framework: Vendor/Sparkle/Sparkle.xcframework
+        embed: true
+        codeSign: true
+    # Info.plist keys that have no INFOPLIST_KEY_ build setting; merged with the generated plist.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Updates (Sparkle). The feed is the appcast on Flimmer's site. SUPublicEDKey is a
+        # placeholder until the first real release: while it is, the updater never starts
+        # (see SparkKit's UpdatePolicy) and Tools/release.sh refuses a real release.
+        SUFeedURL: https://flimmer.brattoo.com/appcast.xml
+        SUPublicEDKey: FLIMMER_SPARKLE_PUBLIC_KEY_NOT_SET
+        SUEnableAutomaticChecks: true
+        # Sandboxed app: Sparkle installs through its Installer XPC service. No downloader
+        # service (SUEnableDownloaderService): Flimmer already has network.client.
+        SUEnableInstallerLauncherService: true
+        # The project package (.flimmerproject, videoproducer docs/PROJECT-PACKAGE.md): Flimmer's
+        # own type, exported here, and the document type that makes a double-click in Finder open
+        # Flimmer, which asks before it imports anything (ProjectPackageFlow).
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.brattoo.flimmer.project
+            UTTypeDescription: Flimmer Project
+            UTTypeConformsTo: [public.data, public.zip-archive]
+            UTTypeTagSpecification:
+              public.filename-extension: [flimmerproject]
+              public.mime-type: [application/vnd.brattoo.flimmer.project+zip]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Flimmer Project
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.brattoo.flimmer.project]
+        # Invite links (flimmer://invite?server=…&token=…): a link opened from a
+        # mail or a browser shows Flimmer's invite sheet, which does nothing before the user acts
+        # (App/Sources/Session/InviteLinkViews.swift). The scheme follows the sort of build
+        # (the series' shared rules): only Release registers flimmer://, Debug flimmer-debug:// (the setting
+        # FLIMMER_URL_SCHEME below, per configuration), and the guest copy flimmer-guest://
+        # (Tools/guest-copy.sh, with its bundle id). SparkKit's InviteLink.scheme(for:) agrees.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.brattoo.flimmer.invite
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [$(FLIMMER_URL_SCHEME)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.flimmer
+        # The invite links' scheme (CFBundleURLSchemes above): Release's; Debug's below.
+        FLIMMER_URL_SCHEME: flimmer
+        PRODUCT_NAME: Flimmer
+        PRODUCT_MODULE_NAME: Spark
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Flimmer
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Flimmer's orange for standard controls: the readable fill (Assets.xcassets/AccentFill,
+        # #A65300 / #B35F00), since the system draws its accent as a fill with white text
+        # (prominent buttons, the selected segment): white on it is 5.44:1 and 4.61:1. The system
+        # only uses it while the user's accent is "Flerfärgad"; every window root also tints with
+        # it (`sparkWindowStyle`). The icon's orange (AccentColor, #FFA630) is for the icon, the
+        # tabs and decorative accents; orange text uses `sparkAccent` (AccentText). See `SparkTheme`.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentFill
+        # Hardened-process entitlements (Enhanced Security, memory tagging in soft mode), plus the
+        # two mach-lookup exceptions Sparkle needs in a sandboxed app (its installer XPC services).
+        CODE_SIGN_ENTITLEMENTS: Spark.entitlements
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.video
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        # The local agent API (AgentHTTPServer) listens on 127.0.0.1 only.
+        ENABLE_INCOMING_NETWORK_CONNECTIONS: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        # Stable signing identity so Keychain ACLs survive rebuilds (ad-hoc "-" signatures
+        # change every build and trigger a Keychain prompt on launch). No profile needed.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: V783A2L763
+        PROVISIONING_PROFILE_SPECIFIER: ""
+      configs:
+        # Debug builds are a separate app: their own sandbox container, settings, Keychain
+        # service and saved windows, so a test copy never touches the user's real Flimmer.
+        # They also look for the siblings' debug builds (the series' shared rules). Tools/release.sh
+        # archives Release only and refuses any other id than com.brattoo.flimmer.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.flimmer.debug
+          FLIMMER_URL_SCHEME: flimmer-debug
+  SparkKit:
+    type: framework
+    platform: macOS
+    sources:
+      - Packages/SparkKit/Sources/SparkKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.flimmer.SparkKit
+        PRODUCT_NAME: SparkKit
+        GENERATE_INFOPLIST_FILE: YES
+        # Match Package.swift: no default actor isolation, plain Swift 6 language mode.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        SWIFT_APPROACHABLE_CONCURRENCY: NO
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: V783A2L763
+  # XCUITest suite (UITests/). Logs in through the DEBUG-only `-uiTestServer` launch path,
+  # registers its own throwaway account and skips when the server is unreachable. It tests
+  # the Debug app (com.brattoo.flimmer.debug, from TEST_TARGET_NAME); the runner keeps its id.
+  # Run: xcodebuild test -project Spark.xcodeproj -scheme Flimmer -destination 'platform=macOS' \
+  #        -derivedDataPath DerivedData -only-testing:SparkUITests
+  SparkUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Spark
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.flimmer.UITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Spark
+        # XCTest subclasses are nonisolated; the test classes opt in to @MainActor themselves.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        SWIFT_APPROACHABLE_CONCURRENCY: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: V783A2L763
+        PROVISIONING_PROFILE_SPECIFIER: ""
+# The scheme is named Flimmer, the app's name: Xcode's Organizer and an archive are named after
+# it. The project file and the targets keep their old name Spark (the app's module, the build
+# folders); nothing a user sees carries it.
+schemes:
+  Flimmer:
+    build:
+      targets:
+        Spark: all
+        SparkUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SparkUITests
+    archive:
+      config: Release

@@ -1,0 +1,85 @@
+# Words an English catalog text may share with its Swedish text (Tools/check-strings.py, rule 10;
+# EnglishStartTests). A text whose English is word for word its Swedish passes only when every
+# word in it is listed here: names, units and the trade's words Swedish uses as they are (docs/GLOSSARY.md).
+# One word per line, any case. Keep it short: a word that has its own English is not listed.
+# Names
+ComfyUI
+3D
+Copilot
+Flimmer
+SRT
+WebVTT
+YouTube
+# Units and abbreviations
+AI
+ext
+h
+HDR
+int
+MB
+millimeter
+min
+OK
+POV
+ref
+s
+VFX
+# The trade's words, the same in Swedish (docs/GLOSSARY.md)
+animatic
+animatics
+breakdown
+call
+canvas
+crew
+deadline
+dramaturg
+moodboard
+moodboards
+prompt
+seed
+shot
+shots
+snapshot
+storyboard
+take
+takes
+voice
+over
+wrap
+# Words spelled the same in both languages, with the same meaning
+admin
+animation
+catering
+element
+film
+filter
+format
+in
+info
+live
+mentor
+neutral
+online
+orange
+original
+panel
+per
+person
+portal
+position
+revision
+rival
+scenario
+server
+solo
+standard
+status
+stories
+story
+text
+transport
+under
+version
+via
+video
+zoom

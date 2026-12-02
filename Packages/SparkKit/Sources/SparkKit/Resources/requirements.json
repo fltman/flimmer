@@ -1,0 +1,536 @@
+{
+  "about": "What Flimmer may need installed: every third-party model, library and tool a feature needs that does not come with Flimmer.app, under the rules the Flimmer, Glimmer and Jämmer apps share for it. The one source of GET /api/v1/requirements and the guide's section 'What Flimmer may need installed' (Requirements.swift). Values as read on the sources on 2026-11-19 and later, each with its source; what was not read is null with a note.",
+  "readOn": "2026-11-19",
+  "localMode": {
+    "needsNothingInstalled": true,
+    "summary": "Work on This Mac (local mode) needs nothing installed: no account, no server and nothing to install besides the app (site/manual/18-working-on-this-mac.md:3). Everything it runs comes with Flimmer.app.",
+    "bundled": [
+      { "name": "Node.js", "version": "26.13.1", "where": "Flimmer.app/Contents/Helpers/node", "license": "MIT" },
+      { "name": "ffmpeg and ffprobe", "version": "8.1.3", "where": "Flimmer.app/Contents/Helpers/", "license": "LGPL-2.1-or-later" },
+      { "name": "Flimmer's server and its packages", "version": "with PGlite 0.5.16", "where": "Flimmer.app/Contents/Resources/server/", "license": "see THIRD_PARTY_NOTICES.md" },
+      { "name": "Sparkle", "version": "2.10.1", "where": "Flimmer.app/Contents/Frameworks/Sparkle.framework", "license": "MIT" }
+    ],
+    "systemRequirements": ["macOS 27.0", "Apple silicon (arm64)"],
+    "note": "System requirements are not installations. The optional entries that work in local mode have \"local\" in modes."
+  },
+  "items": [
+    {
+      "id": "postgres-docker",
+      "name": "PostgreSQL 16 (Docker image)",
+      "kind": "tool",
+      "neededBy": ["server.mode"],
+      "neededByNote": "accounts, workspaces, projects (the server's server/src/db/index.ts:7-11)",
+      "required": true,
+      "requiredNote": "server mode only, and one of postgres-docker, postgres-app, postgres-distro is enough; the guide's way on Linux",
+      "anyOf": ["postgres-docker", "postgres-app", "postgres-distro"],
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "PostgreSQL Global Development Group (image: Docker Official Images)",
+        "url": "https://hub.docker.com/_/postgres",
+        "version": "16.16-alpine",
+        "image": "postgres:16.16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857",
+        "digest": "sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857",
+        "platformDigests": {
+          "linux/arm64/v8": "sha256:ddc1c45d23db7f0702f5a2727e28f24cbb75746f625c8c5083a190e50cf01740",
+          "linux/amd64": "sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30"
+        },
+        "sha256": null,
+        "sha256Note": "an image is pinned by its registry digest (the index digest above), not by a file checksum",
+        "notTried": ["PostgreSQL 17", "PostgreSQL 18"],
+        "notTriedNote": "not tried until the server's suite has run green against them",
+        "read": "https://hub.docker.com/v2/repositories/library/postgres/tags/16.16-alpine, 2026-11-19 (last_updated 2026-11-19T01:08:37.592013Z)"
+      },
+      "license": { "spdx": "PostgreSQL", "url": "https://www.postgresql.org/about/licence/", "note": "the image also holds Alpine packages under their own licences" },
+      "sizeBytes": null,
+      "sizeNote": "compressed: 114061841 (arm64), 116236546 (amd64), from the registry listing; unpacked size not published",
+      "where": "a Docker volume for /var/lib/postgresql/data; port 5432 bound to 127.0.0.1 only",
+      "remove": "docker compose -f compose.production.yml rm -s postgres; docker image rm postgres@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857; the data volume only with docker volume rm <project>_postgres_data, and only when the data is to go",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "Install docker-desktop (Mac) or docker-engine (Linux) first.",
+          "docker pull postgres:16.16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857",
+          "docker compose -f compose.production.yml up -d postgres"
+        ],
+        "check": "docker image inspect --format '{{index .RepoDigests 0}}' postgres:16.16-alpine   # → postgres@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857; then: docker compose -f compose.production.yml exec postgres psql -U flimmer -tAc 'show server_version'   # → 16.16"
+      },
+      "note": "compose.production.yml is in the server's repository and publishes no port of the database; on a Mac with Docker Desktop, compose.mac.yml beside it publishes it on 127.0.0.1 only. The steps with checks are in the guide's section \"Setting up a Flimmer server\". The repository's docker-compose.yml is for development only (tag postgres:16-alpine without a digest, development passwords)."
+    },
+    {
+      "id": "postgres-app",
+      "name": "Postgres.app (PostgreSQL 16 on a Mac, without Docker)",
+      "kind": "tool",
+      "neededBy": ["server.mode"],
+      "neededByNote": "server mode on a Mac",
+      "required": true,
+      "requiredNote": "server mode only, and one of postgres-docker, postgres-app, postgres-distro is enough",
+      "anyOf": ["postgres-docker", "postgres-app", "postgres-distro"],
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Postgres.app (Jakob Egger and contributors)",
+        "url": "https://postgresapp.com/downloads.html",
+        "minVersion": "PostgreSQL 16 (Postgres.app 2.9.7, file Postgres-2.9.7-16.dmg, \"PostgreSQL 16.16 / PostGIS 3.4.6 · Universal\")",
+        "minVersionNote": "the file on the downloads page; not tried with the server",
+        "verify": { "teamID": null, "command": "codesign -dv --verbose=2 /Applications/Postgres.app" },
+        "verifyNote": "Team ID not published on the downloads page (read 2026-11-19: no checksum, signing, notarization or Team ID mentioned). The agent reads it with the command on the user's installed copy and shows it; nothing is installed for that.",
+        "read": "https://postgresapp.com/downloads.html, 2026-11-19"
+      },
+      "license": { "spdx": "PostgreSQL", "url": "https://www.postgresql.org/about/licence/", "note": "PostgreSQL's licence. Postgres.app's own licence is not read: null until read at https://github.com/PostgresApp/PostgresApp" },
+      "sizeBytes": null,
+      "sizeNote": "not published",
+      "where": "/Applications/Postgres.app; data in ~/Library/Application Support/Postgres (not checked on the source)",
+      "remove": "stop the server in Postgres.app, quit it, delete the app; the data folder only when the data is to go",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "Download Postgres-2.9.7-16.dmg from https://postgresapp.com/downloads.html",
+          "Drag Postgres.app to Applications, open it, press Initialize"
+        ],
+        "check": "codesign -dv --verbose=2 /Applications/Postgres.app 2>&1 | grep TeamIdentifier   # → the Team ID (not published, show it to the user); /Applications/Postgres.app/Contents/Versions/16/bin/psql -h 127.0.0.1 -tAc 'show server_version'   # → 16.x"
+      }
+    },
+    {
+      "id": "postgres-distro",
+      "name": "PostgreSQL from the Linux distribution",
+      "kind": "tool",
+      "neededBy": ["server.mode"],
+      "neededByNote": "server mode on Linux or a VPS",
+      "required": true,
+      "requiredNote": "server mode only, and one of postgres-docker, postgres-app, postgres-distro is enough; on Linux the guide's way is postgres-docker",
+      "anyOf": ["postgres-docker", "postgres-app", "postgres-distro"],
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "the distribution (Debian, Ubuntu, Fedora)",
+        "url": null,
+        "urlNote": "each distribution's own archive; the versions below were read on packages.ubuntu.com and Debian's madison",
+        "minVersion": "16",
+        "versionsRead": {
+          "Ubuntu 24.04 LTS (noble)": "16+257build1 (PostgreSQL 16)",
+          "Ubuntu 26.04 LTS (resolute)": "18+293ubuntu1 (PostgreSQL 18)",
+          "Debian 13 stable": "17+278 (PostgreSQL 17)"
+        },
+        "notTried": ["PostgreSQL 17", "PostgreSQL 18"],
+        "notTriedNote": "allowed by minVersion 16 but not tried with the server until its suite has run green against them",
+        "sha256": null,
+        "sha256Note": "the package manager checks the distribution's signatures; no file checksum here",
+        "read": "https://packages.ubuntu.com/search?keywords=postgresql&searchon=names&exact=1&suite=all&section=all and https://api.ftp-master.debian.org/madison?package=postgresql&text=on, 2026-11-19"
+      },
+      "license": { "spdx": "PostgreSQL", "url": "https://www.postgresql.org/about/licence/" },
+      "sizeBytes": null,
+      "sizeNote": "not published",
+      "where": "/var/lib/postgresql (Debian, Ubuntu); listens on localhost by default (to be checked in the trial)",
+      "remove": "sudo apt remove postgresql   # sudo: removes a system package; the data stays in /var/lib/postgresql until removed by hand",
+      "install": {
+        "how": "by_user",
+        "steps": ["sudo apt install postgresql   # sudo: installs a system package"],
+        "check": "psql --version; sudo -u postgres psql -tAc 'show server_version'   # sudo: as the database's own user"
+      },
+      "note": "No distribution's LTS has both PostgreSQL 16 and ffmpeg 8.0 or later: Ubuntu 24.04 has PostgreSQL 16 but ffmpeg 6.1.1, Ubuntu 26.04 has ffmpeg 8.0.1 but PostgreSQL 18."
+    },
+    {
+      "id": "docker-desktop",
+      "name": "Docker Desktop (Mac)",
+      "kind": "tool",
+      "neededBy": ["postgres-docker"],
+      "neededByNote": "only for the way postgres-docker on a Mac",
+      "required": false,
+      "requiredNote": "an option, never a requirement: Postgres.app needs no Docker",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Docker Inc.",
+        "url": "https://www.docker.com/products/docker-desktop/",
+        "minVersion": "4.27.0",
+        "minVersionNote": "the first release with Compose 2.24.0 or later (v2.24.3), which env_file with path/required needs (docker-compose.yml:54-56; https://docs.docker.com/desktop/release-notes/). Tried: 4.76.0 (this Mac). Current: 4.99.0 (2026-11-09).",
+        "verify": { "teamID": "9BNSXJN65R", "command": "codesign -dv --verbose=2 /Applications/Docker.app" },
+        "verifyNote": "Team ID read locally with codesign (\"Developer ID Application: Docker Inc (9BNSXJN65R)\"); NOT published by Docker (0 hits on https://docs.docker.com/llms-full.txt, 2026-11-19). The dmg's sha256 is published per build (4.99.0 arm64: 0ede7f9917b55c396a17b03c069cadf457a7d21904bc264c6d398fe132da7fb9, https://desktop.docker.com/mac/main/arm64/245822/checksums.txt), but a program the user installs is checked by its signature, not a checksum."
+      },
+      "license": {
+        "spdx": null,
+        "name": "Docker Subscription Service Agreement",
+        "url": "https://www.docker.com/legal/docker-subscription-service-agreement/",
+        "note": "Docker Desktop requires a paid subscription for professional use in larger organizations and for government entities (https://docs.docker.com/subscription/desktop-license/, read 2026-11-19). The exact limits are in the agreement (\"Last updated on August 26, 2026\"); read them there."
+      },
+      "sizeBytes": null,
+      "sizeNote": "Docker.dmg 4.99.0 arm64 is 573453282 bytes (HEAD 2026-11-19); installed size not published",
+      "where": "/Applications/Docker.app and Docker's data (~/Library/Containers/com.docker.docker)",
+      "remove": "Docker Desktop › Troubleshoot › Uninstall",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "Download Docker Desktop for Mac with Apple chip from https://www.docker.com/products/docker-desktop/",
+          "Drag Docker.app to Applications and open it"
+        ],
+        "check": "codesign -dv --verbose=2 /Applications/Docker.app 2>&1 | grep TeamIdentifier   # → TeamIdentifier=9BNSXJN65R; docker compose version   # → v2.24.0 or later"
+      }
+    },
+    {
+      "id": "docker-engine",
+      "name": "Docker Engine with the Compose plugin (Linux)",
+      "kind": "tool",
+      "neededBy": ["postgres-docker"],
+      "neededByNote": "only for the way postgres-docker on Linux",
+      "required": false,
+      "requiredNote": "an option, never a requirement",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Docker Inc. / Moby project",
+        "url": "https://docs.docker.com/engine/install/",
+        "minVersion": null,
+        "minVersionNote": "not decided; Compose 2.24.0 or later is needed for env_file with required. The Engine's release notes are not read.",
+        "sha256": null,
+        "sha256Note": "installed from the distribution's or Docker's signed apt/dnf repository; no file checksum"
+      },
+      "license": { "spdx": "Apache-2.0", "url": null, "urlNote": "the licence text's address is not read yet", "note": "Docker Engine, the Moby project's, is under Apache-2.0" },
+      "sizeBytes": null,
+      "sizeNote": "not published",
+      "where": "/var/lib/docker",
+      "remove": "sudo apt remove docker-ce docker-compose-plugin (or the distribution's docker.io)   # sudo: removes system packages; the data stays in /var/lib/docker",
+      "install": {
+        "how": "by_user",
+        "steps": ["sudo apt install docker.io docker-compose-v2   # sudo: installs system packages; the names differ per distribution, to be fixed in the trial"],
+        "check": "docker version --format '{{.Server.Version}}'; docker compose version   # → v2.24.0 or later"
+      },
+      "note": "Never curl https://get.docker.com | sh."
+    },
+    {
+      "id": "node",
+      "name": "Node.js (server mode)",
+      "kind": "tool",
+      "neededBy": ["server.mode"],
+      "neededByNote": "the whole server: npm ci, npm run build, npm start",
+      "required": true,
+      "requiredNote": "server mode only; in local mode Node.js 26.13.1 comes with Flimmer.app",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "OpenJS Foundation / Node.js",
+        "url": "https://nodejs.org/dist/v26.13.1/",
+        "version": "v26.13.1",
+        "versionNote": "LTS \"Lithium\" (https://nodejs.org/dist/index.json, 2026-11-10), the same as the app's own helper (Tools/fetch-node.sh) and the version tried with the server (with 25.9.0). For information, the lock file allows >=20.16.0 <21 || >=22.3.0 (pdf-parse 2.4.5, server/package-lock.json:4404); no other version in that range is tried.",
+        "sha256": {
+          "node-v26.13.1-darwin-arm64.tar.xz": "af6202f5370a3a5209e85dc543758dfd9f44c8726626a236730cd603a67a8559",
+          "node-v26.13.1-darwin-arm64.tar.gz": "aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735",
+          "node-v26.13.1.pkg": "39a029bc6548532c96eb7af1e2904d73d7fc368f699f3339a4c403546317af4e"
+        },
+        "sha256Note": "from https://nodejs.org/dist/v26.13.1/SHASUMS256.txt, read 2026-11-19 (the list is signed; the signature is not checked here; the .tar.xz is the one Tools/fetch-node.sh:54 checks). The Linux archives' sums are not read for this register: read them in that same list before the Linux steps.",
+        "image": "node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc",
+        "digest": "sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc",
+        "platformDigests": {
+          "linux/arm64/v8": "sha256:f97629c56128784f159ec8259ff5a85afe01064e6aa91adb1d54428bb6cce9d7",
+          "linux/amd64": "sha256:a5a5adfee3013de54504e0e6aff49993acf7daed072e86be75b8818c0f6ac258"
+        },
+        "imageNote": "the image of the server's container (server/Dockerfile.production), of which only node and npm are taken; the index digest (an OCI image index, created 2026-11-11T18:42:17Z, base debian:trixie-slim). Read 2026-11-20 with docker buildx imagetools inspect node:26.13.1-trixie-slim (metadata only, no image fetched)"
+      },
+      "license": { "spdx": "MIT", "url": "https://github.com/nodejs/node/blob/main/LICENSE", "note": "plus the licences of the bundled parts listed in that file" },
+      "sizeBytes": null,
+      "sizeNote": "download: darwin-arm64.tar.xz 30638176 (HEAD 2026-11-19), .pkg 105 MB (the listing); bin/node is 108731680 bytes after strip -x (the app's copy); unpacked size not published; the image node:26.13.1-trixie-slim compressed: 86146461 (arm64, 4 layers; read 2026-11-20)",
+      "where": "where the user unpacks it (for example /opt/node-v26.13.1-darwin-arm64), or /usr/local with the .pkg",
+      "remove": "delete the unpacked folder (or the files the .pkg installed under /usr/local)",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "Download node-v26.13.1-darwin-arm64.tar.xz from https://nodejs.org/dist/v26.13.1/",
+          "shasum -a 256 node-v26.13.1-darwin-arm64.tar.xz   # → af6202f5370a3a5209e85dc543758dfd9f44c8726626a236730cd603a67a8559",
+          "tar -xJf node-v26.13.1-darwin-arm64.tar.xz -C /opt   # sudo only when /opt is not writable: say why",
+          "Linux: node-v26.13.1-linux-x64.tar.xz or node-v26.13.1-linux-arm64.tar.xz from the same folder, checked against its line in SHASUMS256.txt"
+        ],
+        "check": "node --version   # → v26.13.1"
+      },
+      "note": "The server's README and the manual's \"Running your own server\" say Node.js 26.13.1 since the server guide was written (they said \"Node.js 20 or newer\"). The server's container (server/Dockerfile.production) takes node from the official image node:26.13.1-trixie-slim by its index digest (image above, read 2026-11-20). The development file server/Dockerfile still says node:20-alpine."
+    },
+    {
+      "id": "server-npm-packages",
+      "name": "The server's npm packages",
+      "kind": "library",
+      "neededBy": ["server.mode"],
+      "neededByNote": "npm ci in server/",
+      "required": true,
+      "requiredNote": "server mode only; in local mode they come with Flimmer.app (Contents/Resources/server/node_modules)",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "registry.npmjs.org and each package's author",
+        "url": "https://registry.npmjs.org",
+        "version": "fixed in server/package-lock.json (lockfileVersion 3), for example sharp 0.34.5, canvas 3.2.1, bcrypt 5.1.1, @electric-sql/pglite 0.5.16",
+        "sha256": null,
+        "sha256Note": "every tarball has an sha512 integrity in the lock file, which npm ci checks. NOT covered by the lock file: the prebuilt binaries that install scripts fetch. canvas 3.2.1 (prebuild-install, GitHub releases): the project publishes no checksum list; GitHub's own computed digests are darwin-arm64 sha256:01cc7a369a76cf5b1df94958b24c93202525e6eac9782aaa816c167527ccd140, linux-x64 sha256:a2311aa496861fb0582877c343bbfaaeca7f218ff66198e5f167c8c1e2291fb0, linux-arm64 sha256:5ec8f4b91c62a11ca4968ed77eca849cbaa8229d63aa85a831663bcae1b9a92d. bcrypt 5.1.1 (node-pre-gyp): not published by the source, GitHub's digest is null for all 7 assets, and node-pre-gyp streams the archive into tar, so its sum cannot be read in a build. What the server's image checks instead: builtBinaries.",
+        "builtBinaries": {
+          "linux-arm64": {
+            "node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node": "423d7690a2f5cd1d1bb7dacdc15526e117211c1afc7b5385ff27ef7729ab53af",
+            "node_modules/canvas/build/Release/canvas.node": "a9facc278d4334a178ccea2af4333435e0a04237c9983f5da808e578b9f71556"
+          },
+          "linux-amd64": null
+        },
+        "builtBinariesNote": "sha256 of the files as npm ci installed them, OUR OWN OBSERVATION and not the sources': read in a build of server/Dockerfile.production (2026-11-20, linux/arm64, Docker Desktop), where they loaded (native ok). server/scripts/check-native-sums.sh compares them right after npm ci and stops the build when one differs or is missing. linux-amd64 is not read: an amd64 build stops at that check with a line saying the sums are not fixed for linux/amd64, instead of passing. To review: bcrypt built from its source in the image, or a library with no binary or with published sums (for example bcryptjs), which is open on the server's side."
+      },
+      "license": {
+        "spdx": "MIT AND ISC AND BSD-3-Clause AND Apache-2.0 AND LGPL-3.0-or-later",
+        "url": null,
+        "urlNote": "one licence per package: the list is the server's THIRD_PARTY_NOTICES.md, checked by Tools/third-party-notices.mjs --check",
+        "note": "generated from the lock file; @img/sharp-libvips-* 1.2.4 is LGPL-3.0-or-later"
+      },
+      "sizeBytes": null,
+      "sizeNote": "not measured; to be measured in the trial with du -sk server/node_modules",
+      "where": "server/node_modules",
+      "remove": "rm -rf server/node_modules",
+      "install": {
+        "how": "by_user",
+        "steps": ["cd server && npm ci"],
+        "check": "npm ls --omit=dev >/dev/null && echo ok   # → ok; node -e \"require('bcrypt'); require('canvas'); require('sharp'); console.log('native ok')\"   # → native ok"
+      },
+      "note": "A built server needs only its production dependencies (npm ci --omit=dev): db:migrate, user:create, media:check, secrets:encrypt and the purge commands are built to dist/cli. Building needs the dev dependencies (TypeScript), so npm ci comes first, and the server's container prunes them after the build."
+    },
+    {
+      "id": "xcode-clt",
+      "name": "Xcode Command Line Tools",
+      "kind": "tool",
+      "neededBy": ["server-npm-packages"],
+      "neededByNote": "server mode on a Mac, only when canvas or bcrypt has no prebuilt binary for the Node version and node-gyp builds it (canvas then also needs cairo and pango through pkg-config)",
+      "required": false,
+      "requiredNote": "only when a native package must be built (see neededByNote)",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Apple",
+        "url": "https://developer.apple.com/xcode/resources/",
+        "minVersion": null,
+        "minVersionNote": "not decided",
+        "verify": { "teamID": null, "command": "pkgutil --pkg-info=com.apple.pkg.CLTools_Executables" },
+        "verifyNote": "Apple-signed and installed by macOS itself (xcode-select --install); there is no Team ID to compare"
+      },
+      "license": { "spdx": null, "name": "Apple's licence", "url": null, "urlNote": "not read" },
+      "sizeBytes": null,
+      "sizeNote": "not published",
+      "where": "/Library/Developer/CommandLineTools",
+      "remove": "sudo rm -rf /Library/Developer/CommandLineTools   # sudo: a system folder",
+      "install": {
+        "how": "by_user",
+        "steps": ["xcode-select --install"],
+        "check": "xcode-select -p   # → /Library/Developer/CommandLineTools"
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "name": "ffmpeg and ffprobe (server mode)",
+      "kind": "tool",
+      "neededBy": ["render.timeline", "audio.convert", "lipsync", "thumbnails.video", "upload.probe"],
+      "neededByNote": "the server's services/ffmpeg-exec.ts:324-329, nle-render.ts, thumbnails.ts:75, exporters.ts:99, video-color.ts:11",
+      "required": true,
+      "requiredNote": "for sound, video and export in server mode; the rest of the server runs without it. In local mode ffmpeg 8.1.3 comes with Flimmer.app (needs_ffmpeg there means a development build without the media tools staged: Tools/stage-local-server.sh).",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "FFmpeg project (or the packager: Homebrew, the distribution)",
+        "url": "https://ffmpeg.org/download.html",
+        "minVersion": "8.0",
+        "minVersionNote": "older than 8 tone-maps no HDR (README.md:229); older than 5.1 lacks noise=drop (docs/STANDALONE.md:564)",
+        "tried": ["8.0.1 (Homebrew's build)", "8.1.3 (the app's own build, Tools/build-ffmpeg.sh)"],
+        "notTried": ["9.0.2"],
+        "sha256": null,
+        "sha256Note": "not published by the source: ffmpeg.org publishes only a PGP signature and a PQ signature per release (https://ffmpeg.org/releases/, 2026-11-19). The value 7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3 in Tools/build-ffmpeg.sh:48 (ffmpeg-8.1.3.tar.xz) is our own, computed on an archive whose signature we checked with the key FCF986EA15E6E293A5644F10B4322F04D67658D8 (published on https://ffmpeg.org/download.html).",
+        "variants": {
+          "homebrew": "formula ffmpeg 9.0.2 (revision 1), GPL-3.0-or-later (--enable-gpl --enable-version3), installed by the user, never by Flimmer. NOT tried. Bottle sha256 (Homebrew's own): arm64_golden_gate d521452157b1117f909f441ce90165c360a7dcd9785c87d14cabc28934572a90, arm64_tahoe 595b0bb854e692d7f6f89b866e860afacfdab5e3698451555547f58f523ed04d. Homebrew cannot pin a version. Read https://formulae.brew.sh/api/formula/ffmpeg.json 2026-11-19.",
+          "build-ffmpeg.sh": "8.1.3 from the source archive, LGPL-2.1-or-later, checked with gpg and our own sha256 (macOS only).",
+          "ubuntu": "26.04 LTS (resolute): 7:8.0.1-3ubuntu2 (universe); 26.10: 7:8.1.2-2ubuntu2; 24.04 LTS (noble): 7:6.1.1-3ubuntu5, too old; 22.04 LTS: 7:4.4.2-0ubuntu0.22.04.1, too old. 8.0.1 is a version tried, in Homebrew's build. Read https://packages.ubuntu.com/search?keywords=ffmpeg&searchon=names&exact=1&suite=all&section=all 2026-11-19. In the server's image (server/Dockerfile.production) apt installs it from Ubuntu's signed archive: in a build on 2026-11-20 (linux/arm64) the lists and packages came from archive.ubuntu.com (resolute, resolute-updates, resolute-backports) and security.ubuntu.com (resolute-security), not from ports.ubuntu.com as the trial's plan had it; apt checks the archive's signature, and there is no file sum. Ubuntu's 7:8.0.1-3ubuntu2 answered ffmpeg -version there; it rendered nothing in that trial.",
+          "fedora": "the package is ffmpeg-free (GPL-3.0-or-later): Fedora 44: 8.1.3-3.fc44; Fedora 45: 9.0.2-4.fc45 (not tried); Rawhide: 9.0.2-5.fc46 (not tried); Fedora 43: 7.1.5-1.fc43, too old; EPEL 9 and 10.4: 7.1.5, too old. 8.1.3 is a version tried, in the app's own build; Fedora's build is not tried. Read https://packages.fedoraproject.org/pkgs/ffmpeg/ffmpeg-free/ 2026-11-19.",
+          "debian": "13 stable: 7:7.1.5-0+deb13u1, too old; 12 oldstable: 7:5.1.9-0+deb12u1, too old; 8.0 or later only in testing and unstable (7:9.0.2-6+b1, not tried). Read https://api.ftp-master.debian.org/madison?package=ffmpeg&text=on 2026-11-19."
+        }
+      },
+      "license": {
+        "spdx": "LGPL-2.1-or-later",
+        "url": "https://ffmpeg.org/legal.html",
+        "note": "GPL-2.0-or-later applies when built with GPL parts. Homebrew's build and Fedora's are GPL-3.0-or-later. Installed by the user, never by Flimmer; the app never packages the user's ffmpeg."
+      },
+      "sizeBytes": null,
+      "sizeNote": "source archive 8.1.3: 11M (the listing); installed size per variant not published",
+      "where": "Homebrew: /opt/homebrew/bin; a distribution: /usr/bin; Tools/build-ffmpeg.sh: where it is put. The server finds it on PATH or through FFMPEG_PATH and FFPROBE_PATH.",
+      "remove": "brew uninstall ffmpeg | sudo apt remove ffmpeg | delete the built files   # sudo: removes a system package",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "Ubuntu 26.04: sudo apt install ffmpeg   # sudo: installs a system package",
+          "Fedora 44: sudo dnf install ffmpeg-free   # sudo: installs a system package",
+          "Mac: brew install ffmpeg (gives 9.0.2, GPL, not tried) or Tools/build-ffmpeg.sh in Flimmer's repository (8.1.3, LGPL)"
+        ],
+        "check": "ffmpeg -hide_banner -version | head -1   # → ffmpeg version 8.x; ffprobe -hide_banner -version | head -1; ffmpeg -hide_banner -encoders | grep -E ' (libx264|h264_videotoolbox|aac) '"
+      }
+    },
+    {
+      "id": "caddy",
+      "name": "Caddy (reverse proxy with HTTPS)",
+      "kind": "tool",
+      "neededBy": ["server.https"],
+      "neededByNote": "a server reached from outside its machine: HTTPS and WebSockets in front of 127.0.0.1:3001",
+      "required": false,
+      "requiredNote": "needed when the server is reached over a network; not for a server on the same Mac",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Caddy project (caddyserver.com; image: Docker Official Images)",
+        "url": "https://github.com/caddyserver/caddy/releases/tag/v2.11.9",
+        "version": "2.11.9 (2026-11-05)",
+        "image": "caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+        "digest": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+        "platformDigests": {
+          "linux/arm64/v8": "sha256:9ee998103a2bc0d4392bbe9738b4069da1562d6920b3cd8088cfd098a8270120",
+          "linux/amd64": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+        },
+        "sha256": null,
+        "sha256Note": "not published by the source as sha256: caddy_2.11.9_checksums.txt lists SHA-512 (sha512 below), with a .sig and a .pem beside it (not checked here). Homebrew: caddy 2.11.9.",
+        "sha512": {
+          "caddy_2.11.9_linux_amd64.tar.gz": "0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75",
+          "caddy_2.11.9_linux_arm64.tar.gz": "9e5e76d7888542924de2c25353ae87c5f77e2a22c5b1198633cae13688922282e05383d142599205c88d8d80eee5e967d291214d7abce4835329a191b20dd6e0",
+          "caddy_2.11.9_mac_arm64.tar.gz": "166a8fdd183dc597ebe3a12d71e2e8eb313ab673ae8d3e286cb92bb0078d04233c23347543f7d7e8285b44136416e6718b0d106afe973de8ede4d81b6809c6bb"
+        },
+        "read": "https://hub.docker.com/v2/repositories/library/caddy/tags/2.11.9-alpine, https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_checksums.txt, https://formulae.brew.sh/api/formula/caddy.json, 2026-11-19"
+      },
+      "license": { "spdx": "Apache-2.0", "url": "https://github.com/caddyserver/caddy/blob/master/LICENSE" },
+      "sizeBytes": null,
+      "sizeNote": "image compressed: 23506604 (arm64), 24793574 (amd64); tarball linux_amd64 18020988, linux_arm64 16342262",
+      "where": "the container (its data volume /data holds the certificates and Caddy's local CA, pki/authorities/local), or on a Mac the folder the tarball is unpacked in, with its data in ~/Library/Application Support/Caddy",
+      "remove": "docker compose -f compose.production.yml rm -s caddy; docker image rm caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0; on a Mac: launchctl bootout gui/$(id -u)/local.flimmer.caddy, then delete the unpacked folder (its data folder only when the certificates are to go)",
+      "install": {
+        "how": "by_user",
+        "steps": [
+          "docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+          "docker compose -f compose.production.yml up -d caddy",
+          "Mac: download caddy_2.11.9_mac_arm64.tar.gz and caddy_2.11.9_checksums.txt from https://github.com/caddyserver/caddy/releases/tag/v2.11.9",
+          "Mac: shasum -a 512 caddy_2.11.9_mac_arm64.tar.gz   # → the sha512 above, and the same as its line in caddy_2.11.9_checksums.txt"
+        ],
+        "check": "docker compose -f compose.production.yml exec caddy caddy version   # → v2.11.9 …; on a Mac: ./caddy version; then: curl -sS https://<domain>/health"
+      },
+      "note": "Caddy tries to install its local root into the system's trust store the first time (https://caddyserver.com/docs/automatic-https): the server's Caddyfile always sets skip_install_trust. compose.production.yml and the Caddyfile are in the server's repository; the steps with checks are in the guide's section \"Setting up a Flimmer server\"."
+    },
+    {
+      "id": "comfyui",
+      "name": "ComfyUI",
+      "kind": "tool",
+      "neededBy": ["comfyui.queue", "comfyui.send"],
+      "neededByNote": "Verktyg › Integrationer › ComfyUI: queue workflows, Skicka till ComfyUI (the server's routes/comfyui.ts; App/Sources/ProductionTools/ComfyUIPanel.swift)",
+      "required": false,
+      "requiredNote": "an option in server mode; in local mode send answers 403 local_mode and the app does not offer it",
+      "modes": ["server"],
+      "debugOnly": false,
+      "source": {
+        "publisher": "Comfy Org",
+        "url": "https://github.com/Comfy-Org/ComfyUI",
+        "version": "v0.46.0",
+        "versionNote": "the current release (2026-11-18), pinned by its tag's commit; not tried with Flimmer, and no version is",
+        "commit": "a277b5bf213e8a44fa34817b7770b54f86ef4cea",
+        "commitNote": "the commit of the tag v0.46.0 (read 2026-11-19)",
+        "variants": {
+          "desktop": "Comfy Desktop v1.1.10 (2026-11-18): Team ID, notarization and checksums not published (https://docs.comfy.org/installation/desktop/macos, 2026-11-19); read the Team ID with codesign -dv --verbose=2 on the user's installed copy. Dual-licensed: AGPL-3.0-or-later or a commercial licence from Comfy Org (GitHub says NOASSERTION)."
+        }
+      },
+      "license": { "spdx": "GPL-3.0", "url": "https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE", "note": "by the user only; the app never packages it" },
+      "sizeBytes": null,
+      "sizeNote": "Comfy Desktop dmg arm64 196041761 (HEAD); the docs: at least 4.85 GB per standalone installation, 8 GB RAM (16 GB recommended)",
+      "where": "on the user's own machine; the server points at it with COMFYUI_WS_URL, its hosts limited by COMFYUI_ALLOWED_HOSTS",
+      "remove": "delete the ComfyUI folder or Comfy Desktop; unset COMFYUI_WS_URL",
+      "install": {
+        "how": "by_user",
+        "steps": ["git clone https://github.com/Comfy-Org/ComfyUI && git -C ComfyUI checkout a277b5bf213e8a44fa34817b7770b54f86ef4cea"],
+        "check": "git -C ComfyUI rev-parse HEAD   # → a277b5bf213e8a44fa34817b7770b54f86ef4cea"
+      }
+    },
+    {
+      "id": "photoshop",
+      "name": "Adobe Photoshop",
+      "kind": "tool",
+      "neededBy": ["photoshop.edit"],
+      "neededByNote": "Redigera i Photoshop on a still image (App/Sources/ProductionTools/PhotoshopLinkController.swift:35,46-48), done in the app in both modes",
+      "required": false,
+      "requiredNote": "without it the file opens in the default app for images (PhotoshopLinkController.swift:93-100; site/manual/04-canvas.md:308)",
+      "modes": ["local", "server"],
+      "debugOnly": false,
+      "bundleIds": ["com.adobe.Photoshop", "com.adobe.photoshop"],
+      "source": {
+        "publisher": "Adobe Inc.",
+        "url": "https://www.adobe.com/products/photoshop.html",
+        "minVersion": null,
+        "minVersionNote": "none tried and recorded",
+        "verify": { "teamID": null, "command": "codesign -dv --verbose=2 \"/Applications/Adobe Photoshop 20xx/Adobe Photoshop 20xx.app\"" },
+        "verifyNote": "Team ID not published on Adobe's pages that could be read (helpx.adobe.com answered 403, 2026-11-19); a value seen only in forum threads is not used. The agent reads it with the command on the user's installed copy."
+      },
+      "license": {
+        "spdx": null,
+        "name": "Adobe General Terms of Use",
+        "url": "https://www.adobe.com/legal/terms.html",
+        "note": "product terms: http://www.adobe.com/go/softwareterms; the page was read through a summary, its wording is not confirmed"
+      },
+      "sizeBytes": null,
+      "sizeNote": "not published",
+      "where": "/Applications/Adobe Photoshop 20xx",
+      "remove": "Creative Cloud › Uninstall",
+      "install": {
+        "how": "by_user",
+        "steps": ["Install through Adobe Creative Cloud"],
+        "check": "codesign -dv --verbose=2 \"/Applications/Adobe Photoshop 20xx/Adobe Photoshop 20xx.app\" 2>&1 | grep TeamIdentifier"
+      }
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "kind": "tool",
+      "neededBy": ["text.ollama"],
+      "neededByNote": "the Copilot and the AI writer with a local model (the server's services/text/providers.ts:84-85, adapters.ts:456), only against 127.0.0.1:11434 (lib/provider-hosts.ts:274-296), only in local mode (services/llm.ts:172)",
+      "required": false,
+      "requiredNote": "an option in local mode, and hidden in release",
+      "modes": ["local"],
+      "debugOnly": true,
+      "label": "hidden in release; qwen3-8b evaluated 77 %, not approved",
+      "source": {
+        "publisher": "Ollama Inc.",
+        "url": "https://github.com/ollama/ollama/releases/tag/v0.40.16",
+        "minVersion": null,
+        "minVersionNote": "none recorded for the evaluation run; on this Mac Homebrew 0.15.6; current v0.40.16 (2026-11-09)",
+        "verify": null,
+        "verifyNote": "Homebrew's build: an ad hoc signature, no Team ID (local codesign). Ollama.app: Team ID not published (https://docs.ollama.com/macos, 2026-11-19); read it with codesign -dv --verbose=2 /Applications/Ollama.app on the user's installed copy. The release publishes sha256sum.txt (Ollama.dmg b48d74a2d8c6a0592c816a4f85643d8d8608ad592abafbe95c04128a73c398c6)."
+      },
+      "license": { "spdx": "MIT", "url": "https://github.com/ollama/ollama/blob/main/LICENSE" },
+      "sizeBytes": null,
+      "sizeNote": "Ollama.dmg 229996388; installed size not published",
+      "where": "/Applications/Ollama.app or /opt/homebrew; the models in ~/.ollama",
+      "remove": "brew uninstall ollama, or delete the app; ~/.ollama",
+      "install": {
+        "how": "by_user",
+        "steps": ["brew install ollama, or Ollama.dmg from https://github.com/ollama/ollama/releases/tag/v0.40.16"],
+        "check": "ollama --version; curl -s http://127.0.0.1:11434/api/version"
+      }
+    },
+    {
+      "id": "ollama-qwen3-8b",
+      "name": "qwen3:8b (Ollama)",
+      "kind": "model",
+      "neededBy": ["text.ollama"],
+      "neededByNote": "the one local model run in the evaluation (the server's server/scripts/assistant-eval.ts:23-31): 77 % on the numbers, not approved",
+      "required": false,
+      "requiredNote": "as ollama",
+      "modes": ["local"],
+      "debugOnly": true,
+      "label": "hidden in release; qwen3-8b evaluated 77 %, not approved",
+      "source": {
+        "publisher": "Alibaba Qwen (through Ollama's library)",
+        "url": "https://ollama.com/library/qwen3:8b",
+        "version": "qwen3:8b (a tag, which can move)",
+        "sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+        "sha256Note": "the model layer's digest in Ollama's registry manifest (https://registry.ollama.ai/v2/library/qwen3/manifests/8b, 2026-11-19), the same as the local manifest; the library page shows only the short id 500a1f067a9f"
+      },
+      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE" },
+      "sizeBytes": 5225374496,
+      "where": "~/.ollama/models",
+      "remove": "ollama rm qwen3:8b",
+      "install": {
+        "how": "by_user",
+        "steps": ["ollama pull qwen3:8b"],
+        "check": "ollama show qwen3:8b --modelfile | grep -c a3de86cd   # the exact manifest check is to be fixed; ollama pull cannot be pinned to a digest, and a check after the pull is enough while it is Debug only"
+      },
+      "note": "Requires ollama."
+    }
+  ]
+}

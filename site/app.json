@@ -1,0 +1,81 @@
+{
+  "name": "Flimmer",
+  "slug": "flimmer",
+  "tagline": "From script to screen, on one infinite canvas.",
+  "summary": "Flimmer is a native Mac studio for AI film production that works entirely on your Mac, with no account and no server: write the script, build the storyboard and shot list, generate images, video and voices with your own AI keys, cut it on the timeline and plan the shoot. When you want to work as a team, connect to a Flimmer server you run yourself and work in the same project live.",
+  "kind": "video",
+  "version": "0.1.0",
+  "requires": "macOS 27 or later, Apple silicon",
+  "hero": "screens/hero.webp",
+  "video": "https://youtu.be/3i6t-scQvRo",
+  "videos": [
+    {
+      "url": "https://youtu.be/A7PhjnX8EMU",
+      "title": "Flimmer's screenplay"
+    },
+    {
+      "url": "https://youtu.be/TNTEAQIpQtw",
+      "title": "Flimmer's editing"
+    }
+  ],
+  "features": [
+    {
+      "title": "Works on your Mac alone",
+      "text": "No account and no server: your projects, media and automatic backups stay on your Mac, and rendering, sound conversion and every AI feature work from there.",
+      "screen": "screens/settings-ai-keys.webp"
+    },
+    {
+      "title": "An infinite canvas",
+      "text": "Images, video, sound, notes, sketches and 3D models on one board, with frames, sub-canvases, a filter and automatic layouts.",
+      "screen": "screens/canvas-overview.webp"
+    },
+    {
+      "title": "Generate with your own keys",
+      "text": "Images, video and voices from the providers you choose, with references and @-mentions of characters. The price is on the send button, and every paid generation asks first with an estimate.",
+      "screen": "screens/prompt-bar-models.webp"
+    },
+    {
+      "title": "A real screenplay editor",
+      "text": "Film format with Fountain conventions, co-writers' carets, comments, versions and branches, export to Fountain, Final Draft and PDF, and the Dramaturg's analyses and a relationship map beside the script that know your library's names in the screenplay. What you type is kept on your Mac until it is stored.",
+      "screen": "screens/screenplay-editor.webp"
+    },
+    {
+      "title": "Storyboard, shot list and board",
+      "text": "Every shot with takes, status, priority, assignee and deadline, as cards, a table or a kanban board, and as a storyboard PDF.",
+      "screen": "screens/shot-list-board.webp"
+    },
+    {
+      "title": "A timeline with real audio tracks",
+      "text": "Cut shots and sound on named tracks with mute, solo, lock, volume, fades and groups of takes. Render H.264 or ProRes, export subtitles, or hand over to Final Cut Pro, Premiere or DaVinci Resolve.",
+      "screen": "screens/timeline.webp"
+    },
+    {
+      "title": "Edit in Glimmer and Jämmer",
+      "text": "Open a canvas picture in Glimmer or a clip in Jämmer; every save comes back as a new image version or a new take. The Copilot can have Jämmer process a clip or Glimmer make an episode cover. The apps talk on your Mac only.",
+      "screen": "screens/canvas-cover.webp"
+    },
+    {
+      "title": "Voices, radio play and animatic",
+      "text": "Turn a script into scenes, shots, a cast radio play with ElevenLabs voices (on your Mac, with your own key), and an animatic you export as a QuickTime film.",
+      "screen": "screens/animatic.webp"
+    },
+    {
+      "title": "Production planning",
+      "text": "Shoot days on a strip board, Day out of days, crew with daily rates, call sheets, location scouting and time tracking.",
+      "screen": "screens/production-schedule.webp"
+    },
+    {
+      "title": "Made for teams, when you want",
+      "text": "On a Flimmer server you run yourself, open source like the app: live cursors, presence, team chat with alerts, comment pins and notifications, with viewer, editor and owner roles the server enforces.",
+      "screen": "screens/presence.webp"
+    },
+    {
+      "title": "Project packages",
+      "text": "Export a whole project as one file, with its screenplays, canvas, timeline, media and its library of characters, locations and props, and import it on another Mac or a server."
+    },
+    {
+      "title": "Agent-ready",
+      "text": "A local, loopback-only API lets an AI agent on your Mac work in the project you have open, with paid actions only when you ask."
+    }
+  ]
+}

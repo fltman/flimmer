@@ -1,0 +1,12 @@
+.DS_Store
+*.xcodeproj/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+build/
+# Built or fetched locally from pinned sources; never committed:
+#   Vendor/Sparkle (Tools/build-sparkle.sh), Vendor/node (Tools/fetch-node.sh), Vendor/ffmpeg (Tools/build-ffmpeg.sh).
+/Vendor/
+# This Mac's own folders (the work volume, the sibling tools): never committed (Tools/lib/local-env.zsh).
+/Tools/local.env

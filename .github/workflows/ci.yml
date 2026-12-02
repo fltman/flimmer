@@ -1,0 +1,75 @@
+name: CI
+
+# What can run without the Spark server: SparkKit build + unit tests and an unsigned app build.
+# Everything that needs the server (E2E scripts, live suites, UI tests) runs locally through
+# Tools/check.sh – see docs/DEVELOPMENT.md.
+#
+# Runner: the project needs macOS 27 / Xcode 27. The ordinary hosted labels (macos-latest,
+# macos-26, macos-15) only carry Xcode 26 and older and cannot build it. GitHub's `xcode-27`
+# label (macOS 27 arm64 with Xcode 27.0–27.2) is a PUBLIC PREVIEW image; if it is withdrawn or
+# renamed, change RUNNER below to a self-hosted Mac (`[self-hosted, macOS, ARM64]`) with
+# Xcode 27.2 and XcodeGen installed. No secrets are used; nothing is signed.
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  sparkkit:
+    name: SparkKit (swift build + test)
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Build
+        run: swift build --package-path Packages/SparkKit
+      - name: Unit tests
+        # The live suites stay disabled: they only run when SPARK_LIVE_URL is set.
+        run: swift test --package-path Packages/SparkKit
+
+  app:
+    name: App build (unsigned)
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      # Sparkle.xcframework (arm64 + arm64e) is built from pinned source, never committed.
+      - name: Cache Sparkle
+        uses: actions/cache@v4
+        with:
+          path: Vendor/Sparkle
+          key: sparkle-${{ hashFiles('Tools/build-sparkle.sh') }}
+      - name: Build Sparkle
+        run: Tools/build-sparkle.sh
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Spark.xcodeproj -scheme Spark -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Build UI tests (compile only, never run here)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Spark.xcodeproj -scheme Spark \
+            -destination 'platform=macOS' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | grep -E "error:|TEST BUILD (SUCCEEDED|FAILED)" || true
+          test "${PIPESTATUS[0]}" -eq 0

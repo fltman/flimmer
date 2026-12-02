@@ -1,0 +1,73 @@
+Where the texts in this folder come from
+=========================================
+
+These are the licence files of the libraries that ship inside Flimmer's local helper as
+native code: the 30 dynamic libraries beside node-canvas's add-on, and what is built into
+the Skia add-on of @napi-rs/canvas. THIRD_PARTY_NOTICES.md ("cairo, pango and the other
+libraries of canvas", "Skia") says which library is which file, in which version, and how
+that was established. Tools/embed-local-helper.sh copies this folder into the app bundle
+(Contents/Resources/licenses/native) and joins the texts into one document for
+Hjälp > Licenser.
+
+Neither npm package carries these files, so they were taken (2026-11-15) from the copies
+of the same projects' releases that Homebrew had installed on the build Mac, each
+project's own licence file as its release ships it, unchanged. Where Homebrew had the
+exact version that ships, that one was used; otherwise the nearest later release. A
+licence file from another release of the same project states the same terms; its list of
+copyright years or holders can differ by a line. Not compared against each exact version's
+source tarball: do that if a text ever has to be exact to the letter.
+
+  file here                        from (Homebrew's copy of)             version that ships
+  cairo-COPYING.txt                cairo 1.18.4, COPYING                 1.18.4 (the same)
+  ../MPL-1.1.txt                   cairo 1.18.4, COPYING-MPL-1.1         1.18.4 (the same)
+  ../LGPL-2.0.txt                  pango 1.57.0, COPYING                 1.57.0 (the same)
+  graphite2-COPYING.txt            graphite2 1.3.14, COPYING             1.3.14 (the same)
+  harfbuzz-COPYING.txt             harfbuzz 12.3.2, COPYING              12.3.0; Skia: a 2025 snapshot
+  freetype-LICENSE.txt             freetype 2.14.3, LICENSE.TXT          2.14.1; Skia: a 2025 snapshot
+  freetype-FTL.txt                 see below                             (FTL of 2006-Jan-27)
+  fontconfig-COPYING.txt           fontconfig 2.17.1, COPYING            2.17.1 (the same)
+  pixman-COPYING.txt               pixman 0.46.4, COPYING                0.46.4 (the same)
+  libpng-LICENSE.txt               libpng 1.6.54, LICENSE                1.6.53; Skia: 1.6.43
+  libjpeg-turbo-LICENSE.md.txt     libjpeg-turbo 3.1.4.1, LICENSE.md     3.1.3; Skia: 3.1.0
+  libjpeg-turbo-README.ijg.txt     libjpeg-turbo 3.1.4.1, README.ijg     (the IJG licence is in it)
+  giflib-COPYING.txt               giflib 5.2.2, COPYING                 5.2.2 (the same)
+  pcre2-LICENCE.txt                pcre2 10.47, LICENCE.md               10.47 (the same)
+  libX11-COPYING.txt               libx11 1.8.13, COPYING                1.8.12
+  libXext-COPYING.txt              libxext 1.3.7, COPYING                1.3.6
+  libXrender-COPYING.txt           libxrender 0.9.12, COPYING            0.9.12 (the same)
+  libXau-COPYING.txt               libxau 1.0.12, COPYING                1.0.12 (the same)
+  libXdmcp-COPYING.txt             libxdmcp 1.1.5, COPYING               1.1.5 (the same)
+  libxcb-COPYING.txt               libxcb 1.17.0, COPYING                1.17.0 (the same)
+  libwebp-COPYING.txt              webp 1.6.0, COPYING                   Skia: a 2025 snapshot
+  aom-LICENSE.txt                  aom 3.13.3, LICENSE                   @napi-rs/canvas: 3.11.0
+  libavif-LICENSE.txt              libavif 1.4.1, LICENSE                @napi-rs/canvas: 1.0.4 (libavif-sys 0.17.0)
+  icu-LICENSE.txt                  icu4c 78.3, LICENSE                   Skia: ICU 74
+  brotli-LICENSE.txt               brotli 1.2.1, LICENSE                 Skia: a 2025 snapshot
+  libjxl-LICENSE.txt               jpeg-xl 0.11.1, LICENSE               Skia: a 2025 snapshot (built in)
+  highway-LICENSE-BSD3.txt         highway 1.3.0, LICENSE-BSD3           Skia: a 2025 snapshot (built in)
+
+Not from Homebrew:
+
+  freetype-FTL.txt     The FreeType Project LICENSE (FTL), 2006-Jan-27: FreeType's
+                       docs/FTL.TXT. Homebrew installs only LICENSE.TXT, which refers to it;
+                       this copy is the FTL as reproduced in the third-party licence file of
+                       the opencv-python package on the build Mac.
+  expat-COPYING.txt    Expat's MIT licence with its original copyright line, as reproduced
+                       in the LICENSE of Apache apr-util 1.6.3 (which bundles Expat). Current
+                       Expat releases add the line "Copyright (c) 2001-<year> Expat
+                       maintainers" under it.
+  zlib-LICENSE.txt     The zlib licence as it stands in zlib.h, from Node.js 26.13.1's
+                       LICENSE file (its "zlib" section; the version line there is Node's
+                       zlib, Skia builds Chromium's zlib 1.3.0.1).
+  skia-LICENSE.txt     Skia's LICENSE: the BSD 3-clause licence with Skia's copyright line.
+                       Written out from the well-known text; not copied from a Skia checkout.
+  ../Apache-2.0.txt    The Apache License 2.0 (Wuffs, and the Rust crates in the Skia add-on
+                       that are offered under it), from an npm package in the payload.
+
+  bcrypt-NOTICES.txt   The licence notices at the top of src/blowfish.cc and src/bcrypt.cc in
+                       node.bcrypt.js at its tag v5.1.1 (github.com/kelektiv/node.bcrypt.js),
+                       for the add-on bcrypt_lib.node.
+
+Libraries whose whole licence is the GNU LGPL 2.1 have no file of their own here: GLib,
+gdk-pixbuf, librsvg, FriBidi, libintl (gettext's runtime) and Graphite2's LGPL option use
+../LGPL-2.1.txt; pango uses ../LGPL-2.0.txt ("or later").

@@ -1,0 +1,14 @@
+{
+  "sourceLanguage" : "sv",
+  "strings" : {
+    "Flimmer Project" : {
+      "comment" : "The kind of a .flimmerproject file in Finder: Info.plist's CFBundleTypeName and UTTypeDescription, which the system looks up by their value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Flimmer Project" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Flimmerprojekt" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

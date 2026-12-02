@@ -1836,7 +1836,7 @@ grep -q '^  export FLIMMER_NO_FETCH=1$' "$RS" && grep -q 'Tools/build-ffmpeg.sh 
 # downloads under releases/ on its own domain (the publish tool uploads them there, Glimmer and
 # Jämmer ship from there), and the link to /Applications has its standard name, as in Glimmer's DMG.
 grep -qx 'DOWNLOAD_PREFIX="${DOWNLOAD_PREFIX:-https://flimmer.brattoo.com/releases/}"' "$RS" \
-  && grep -q '<enclosure url="${DOWNLOAD_PREFIX}Flimmer-$VERSION.zip"' "$RS" && ! grep -q '\.com/download/' "$RS" \
+  && grep -q '"${DOWNLOAD_PREFIX}Flimmer-$VERSION.zip"' "$RS" && ! grep -q '\.com/download/' "$RS" \
   && ok "release.sh: appcastens zip ligger under https://flimmer.brattoo.com/releases/ (seriens kontrakt)" \
   || fail "release.sh: appcastens zip ligger under https://flimmer.brattoo.com/releases/ (seriens kontrakt)" "$(grep -n 'DOWNLOAD_PREFIX=' "$RS")"
 # The Xcode scheme is named Flimmer (Organizer and the archive are named after it), and every
@@ -1848,12 +1848,310 @@ grep -qx '  Flimmer:' <(sed -n '/^schemes:/,$p' "$ROOT/project.yml") && ! grep -
   || fail "Xcode-schemat heter Flimmer i project.yml, check.sh, release.sh och dokumenten" "${(F)spark_schemes}"
 # The appcast's language is the public release's, English (an English Mac and every Mac without
 # Swedish gets English; block fixes-b, P2), and there is one.
-[[ "$(grep -c '<language>' "$RS")" == 1 ]] && grep -qx '    <language>en</language>' "$RS" \
-  && ok "release.sh: appcastens språk är en" || fail "release.sh: appcastens språk är en" "$(grep -n '<language>' "$RS")"
+[[ "$(grep -c '<language>' "$ROOT/Tools/lib/release-steps.zsh")" == 1 ]] && grep -qx '    <language>en</language>' "$ROOT/Tools/lib/release-steps.zsh" \
+  && ok "release.sh: appcastens språk är en (Tools/lib/release-steps.zsh)" || fail "release.sh: appcastens språk är en (Tools/lib/release-steps.zsh)" "$(grep -n '<language>' "$ROOT/Tools/lib/release-steps.zsh")"
 dmg_links=( ${(f)"$(grep -E '^[[:space:]]*ln -s /Applications ' "$RS")"} )
 [[ ${#dmg_links} == 1 && "${dmg_links[1]}" == 'ln -s /Applications "$OUT/dmg/Applications"' ]] \
   && ok "release.sh: DMG:ns länk till /Applications heter Applications" \
   || fail "release.sh: DMG:ns länk till /Applications heter Applications" "${(F)dmg_links}"
+
+print -- "\nReleaseskriptets steg och repetitionsläget (Tools/lib/release-steps.zsh, release.sh --rehearsal), utan bygge:"
+RSL="$ROOT/Tools/lib/release-steps.zsh"
+RT="$ROOT/build/release-steps-test.$$"
+rm -rf "$RT"; mkdir -p "$RT"
+rs_fn() { zsh -c "source '$RSL'; set +e; $1"; }
+
+# -- The appcast: the channel's <link> is the site, never the feed's own address. --
+expect "appcasten skrivs och klarar xmllint" 0 "" \
+  rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 1001 27.0 'http://127.0.0.1:8765/releases/Flimmer-1.2.3.zip' 1234 'U0lHTkFUVVJF' '<!-- prov -->' ' (rehearsal)'"
+ac_read() { xmllint --xpath "$1" "$RT/appcast.xml" 2>/dev/null; }
+[[ "$(ac_read 'string(/rss/channel/link)')" == "https://flimmer.brattoo.com/" ]] \
+  && ok "appcastens <link> är sajten, https://flimmer.brattoo.com/" || fail "appcastens <link> är sajten, https://flimmer.brattoo.com/" "$(ac_read 'string(/rss/channel/link)')"
+[[ "$(ac_read 'string(/rss/channel/language)')" == en && "$(ac_read 'string(/rss/channel/item/*[local-name()="version"])')" == 1001 \
+   && "$(ac_read 'string(/rss/channel/item/*[local-name()="shortVersionString"])')" == 1.2.3 \
+   && "$(ac_read 'string(/rss/channel/item/*[local-name()="minimumSystemVersion"])')" == 27.0 \
+   && "$(ac_read 'string(/rss/channel/item/enclosure/@url)')" == "http://127.0.0.1:8765/releases/Flimmer-1.2.3.zip" \
+   && "$(ac_read 'string(/rss/channel/item/enclosure/@length)')" == 1234 \
+   && "$(ac_read 'string(/rss/channel/item/enclosure/@*[local-name()="edSignature"])')" == U0lHTkFUVVJF \
+   && "$(ac_read 'string(/rss/channel/title)')" == "Flimmer (rehearsal)" ]] && grep -qx '<!-- prov -->' "$RT/appcast.xml" \
+  && ok "… språket en, version, build, lägsta system, zip:ens adress och längd, signaturen, titeln och kommentaren" \
+  || fail "… språket en, version, build, lägsta system, zip:ens adress och längd, signaturen, titeln och kommentaren" "$(cat "$RT/appcast.xml")"
+rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 1001 27.0 'https://x.example/releases/Flimmer-1.2.3.zip' 1 '' '' ''" >/dev/null 2>&1
+! grep -q 'edSignature' "$RT/appcast.xml" && xmllint --noout "$RT/appcast.xml" 2>/dev/null \
+  && ok "utan signatur (torrkörningen): ingen edSignature, och flödet är ändå giltig XML" || fail "utan signatur (torrkörningen): ingen edSignature, och flödet är ändå giltig XML" "$(cat "$RT/appcast.xml")"
+! grep -q 'releaseNotesLink' "$RT/appcast.xml" \
+  && ok "utan versionsnyheter: ingen releaseNotesLink" || fail "utan versionsnyheter: ingen releaseNotesLink" "$(cat "$RT/appcast.xml")"
+rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 1001 27.0 'https://x.example/releases/Flimmer-1.2.3.zip' 1 'U0lHTkFUVVJF' '' '' 'https://x.example/releases/notes/1.2.3'" >/dev/null 2>&1
+xmllint --noout "$RT/appcast.xml" 2>/dev/null \
+   && [[ "$(ac_read 'string(/rss/channel/item/*[local-name()="releaseNotesLink" and not(@xml:lang)])')" == https://x.example/releases/notes/1.2.3.en.html \
+   && "$(ac_read 'string(/rss/channel/item/*[local-name()="releaseNotesLink" and @xml:lang="sv"])')" == https://x.example/releases/notes/1.2.3.sv.html ]] \
+  && ok "med versionsnyheter: den engelska sidan, och den svenska med xml:lang=\"sv\"" \
+  || fail "med versionsnyheter: den engelska sidan, och den svenska med xml:lang=\"sv\"" "$(cat "$RT/appcast.xml")"
+grep -q '"$ZIP_LENGTH" "$ED_SIGNATURE" "$NOTE" "$TITLE_SUFFIX" "$NOTES_URL"$' "$RS" && grep -qF 'NOTES_URL="${DOWNLOAD_PREFIX}notes/$VERSION"' "$RS" \
+  && ok "release.sh länkar docs/release-notes/<version>.en.html och .sv.html under releases/notes/" \
+  || fail "release.sh länkar docs/release-notes/<version>.en.html och .sv.html under releases/notes/"
+! grep -v '^ *#' "$RS" | grep -q '<link>' && grep -q '^release_write_appcast "$APPCAST" ' "$RS" \
+  && ok "release.sh skriver appcasten bara genom release_write_appcast (inget eget <link>)" || fail "release.sh skriver appcasten bara genom release_write_appcast (inget eget <link>)"
+
+# -- The DMG: diskutil image create from, not the deprecated hdiutil create. --
+! grep -v '^ *#' "$RS" | grep -q 'hdiutil' && grep -q '^release_make_dmg "$OUT/dmg" "Flimmer $VERSION" "$DMG"' "$RS" \
+  && ok "release.sh gör DMG:n med release_make_dmg (diskutil image create), inte hdiutil" || fail "release.sh gör DMG:n med release_make_dmg (diskutil image create), inte hdiutil" "$(grep -n 'hdiutil\|release_make_dmg' "$RS")"
+if (( DISK_IMAGE )); then
+  # Every disk-image call here runs under a time limit (Tools/run-supervised.sh): a disk image
+  # operation that waits for something (an authorization the system asks for on screen) must
+  # fail the test, never hang the gate. The image is mounted the way the disk-guard test above
+  # mounts its own, `hdiutil attach -nobrowse` under /Volumes, never with `diskutil image attach
+  # --mountPoint`: that mounts through storagekitd, which asked for an administrator's
+  # authorization for a mount point on the work volume (2026-12-02).
+  DMG_VOL="flimmer-dmg-prov-$$"
+  mkdir -p "$RT/dmg/Flimmer.app/Contents"
+  print -- "flimmer-dmg-prov" > "$RT/dmg/Flimmer.app/Contents/proof.txt"
+  ln -s /Applications "$RT/dmg/Applications"
+  expect "release_make_dmg gör en DMG av en provmapp (inom 120 s)" 0 "" \
+    "$ROOT/Tools/run-supervised.sh" --timeout 120 -- zsh -c "source '$RSL'; release_make_dmg '$RT/dmg' '$DMG_VOL' '$RT/Flimmer.dmg'"
+  if [[ -s "$RT/Flimmer.dmg" ]]; then
+    info=$("$ROOT/Tools/run-supervised.sh" --timeout 60 -- diskutil image info "$RT/Flimmer.dmg" 2>&1)
+    [[ "$info" == *"Image Format: ULFO"* && "$info" == *"read-only compressed"* ]] \
+      && ok "… ULFO, komprimerad och skrivskyddad" || fail "… ULFO, komprimerad och skrivskyddad" "$info"
+    mounted=$("$ROOT/Tools/run-supervised.sh" --timeout 60 -- hdiutil attach -readonly -nobrowse -noautoopen "$RT/Flimmer.dmg" 2>/dev/null)
+    dmg_dev=$(print -r -- "$mounted" | awk '$1 ~ /^\/dev\/disk[0-9]+$/ { print $1; exit }')
+    dmg_mnt=$(print -r -- "$mounted" | awk -F'\t' -v name="$DMG_VOL" '$NF ~ name { print $NF; exit }' | sed 's/[[:space:]]*$//')
+    if [[ -n "$dmg_dev" && -n "$dmg_mnt" && -d "$dmg_mnt" ]]; then
+      [[ -L "$dmg_mnt/Applications" && "$(readlink "$dmg_mnt/Applications")" == /Applications ]] \
+        && ok "… monterad skrivskyddad: Applications är en länk till /Applications" || fail "… monterad skrivskyddad: Applications är en länk till /Applications" "$(ls -la "$dmg_mnt")"
+      [[ "$(cat "$dmg_mnt/Flimmer.app/Contents/proof.txt" 2>/dev/null)" == flimmer-dmg-prov ]] \
+        && ok "… och appen i den är provmappens" || fail "… och appen i den är provmappens" "$(ls -laR "$dmg_mnt" | head -20)"
+      ! touch "$dmg_mnt/skrivprov" 2>/dev/null && ok "… volymen ($DMG_VOL) går inte att skriva i" || fail "… volymen ($DMG_VOL) går inte att skriva i"
+      "$ROOT/Tools/run-supervised.sh" --timeout 60 -- hdiutil detach "$dmg_dev" >/dev/null 2>&1
+      [[ ! -e "$dmg_mnt/Applications" ]] && ok "… och avmonterad med sin enhet ($dmg_dev)" || fail "… och avmonterad med sin enhet ($dmg_dev)" "$dmg_mnt"
+    else
+      fail "provets DMG gick inte att montera (hdiutil attach)" "$mounted"
+      [[ -n "$dmg_dev" ]] && hdiutil detach "$dmg_dev" >/dev/null 2>&1
+    fi
+  fi
+fi
+
+# -- The rehearsal's feed, version and key. --
+for good in http://127.0.0.1:8765/appcast.xml https://rehearsal.example.org/flimmer/appcast.xml; do
+  expect "repetitionsflödet $good godtas" 0 "" rs_fn "rehearsal_check_feed_url '$good'"
+done
+for bad in https://flimmer.brattoo.com/appcast.xml https://www.brattoo.com/appcast.xml http://brattoo.com:8080/appcast.xml; do
+  expect "repetitionsflödet $bad (brattoo.com) vägras" 2 "aldrig ligga på brattoo.com" rs_fn "rehearsal_check_feed_url '$bad'"
+done
+for bad in ftp://127.0.0.1/appcast.xml file:///tmp/appcast.xml http://127.0.0.1:8765 'http://127.0.0.1:8765/a"b.xml' 'http://127.0.0.1:8765/a<b' ''; do
+  expect "repetitionsflödet \"$bad\" (fel form) vägras" 2 "http- eller https-adress" rs_fn "rehearsal_check_feed_url '$bad'"
+done
+[[ "$(rs_fn "rehearsal_download_prefix http://127.0.0.1:8765/appcast.xml")" == http://127.0.0.1:8765/releases/ \
+   && "$(rs_fn "rehearsal_download_prefix https://h.example/sub/feed.xml")" == https://h.example/sub/releases/ ]] \
+  && ok "zip:en ligger under releases/ bredvid flödet" || fail "zip:en ligger under releases/ bredvid flödet"
+expect "version 0.9.0-rehearsal-a, build 1000: godtas" 0 "" rs_fn "rehearsal_check_version 0.9.0-rehearsal-a 1000"
+expect "en version med tecken som inte hör hemma i XML vägras" 2 "--version" rs_fn "rehearsal_check_version '1.0<x' 1000"
+expect "ett byggnummer som inte är ett tal vägras" 2 "--build" rs_fn "rehearsal_check_version 1.0 abc"
+
+ED="$ROOT/Tools/lib/ed25519.swift"
+ED_PUBLIC=$(swift "$ED" generate "$RT/key" 2>&1)
+[[ "$ED_PUBLIC" =~ '^[A-Za-z0-9+/]{43}=$' && "$(stat -f %Lp "$RT/key")" == 600 ]] \
+  && ok "ed25519.swift generate: en engångsnyckel i en fil (läge 600), bara den publika halvan skrivs ut" || fail "ed25519.swift generate: en engångsnyckel i en fil (läge 600), bara den publika halvan skrivs ut" "$ED_PUBLIC"
+expect "… och skriver aldrig över en fil" 1 "refusing to overwrite" swift "$ED" generate "$RT/key"
+[[ "$(rs_fn "rehearsal_public_key '$RT/key' ''")" == "$ED_PUBLIC" ]] \
+  && ok "rehearsal_public_key: nyckelfilens publika halva" || fail "rehearsal_public_key: nyckelfilens publika halva" "$(rs_fn "rehearsal_public_key '$RT/key' ''" 2>&1)"
+expect "… vägrar Flimmers riktiga nyckel (samma publika nyckel som project.yml)" 2 "RIKTIGA Sparkle-nyckel" rs_fn "rehearsal_public_key '$RT/key' '$ED_PUBLIC'"
+expect "… vägrar en nyckelfil som saknas" 2 "finns inte" rs_fn "rehearsal_public_key '$RT/finns-inte' ''"
+print -- "inte en nyckel" > "$RT/garbage-key"; print -- "AAAAAAAAAAAAAAAAAAAAAA==" > "$RT/short-key"
+expect "… vägrar en fil som inte är base64" 2 "ingen Ed25519-nyckel" rs_fn "rehearsal_public_key '$RT/garbage-key' ''"
+expect "… vägrar en nyckel som inte är 32 byte" 2 "ingen Ed25519-nyckel" rs_fn "rehearsal_public_key '$RT/short-key' ''"
+if [[ -x "$ROOT/Vendor/Sparkle/bin/sign_update" ]]; then
+  print -- "zip-prov" > "$RT/update.zip"
+  ED_SIG=$(rs_fn "REHEARSAL=1 SPARKLE_BIN='$ROOT/Vendor/Sparkle/bin' sparkle_tool sign_update --ed-key-file '$RT/key' -p '$RT/update.zip'" 2>&1)
+  swift "$ED" verify "$ED_PUBLIC" "$ED_SIG" "$RT/update.zip" >/dev/null 2>&1 \
+    && ok "sign_update --ed-key-file signerar, och signaturen stämmer med den härledda publika nyckeln (det appen bär)" \
+    || fail "sign_update --ed-key-file signerar, och signaturen stämmer med den härledda publika nyckeln (det appen bär)" "$ED_SIG"
+  print -- "något annat" > "$RT/other.zip"
+  expect "… och stämmer inte för en annan fil" 1 "NOT valid" swift "$ED" verify "$ED_PUBLIC" "$ED_SIG" "$RT/other.zip"
+else
+  print -- "  – Vendor/Sparkle saknas: sign_update provas inte mot den härledda nyckeln"
+fi
+
+# -- The fences: Sparkle's tools, and every tool that could reach the keychain, Apple or the net. --
+mkdir -p "$RT/stubs" "$RT/sparkle"
+for tool in security xcrun notarytool stapler altool spctl curl scp sftp ftp rsync codesign xcodebuild git xcodegen; do
+  print -r -- "#!/bin/zsh
+print -r -- \"$tool \$*\" >> '$RT/stub.log'
+exit 0" > "$RT/stubs/$tool"
+done
+for tool in generate_keys sign_update; do
+  print -r -- "#!/bin/zsh
+print -r -- \"$tool \$*\" >> '$RT/stub.log'
+exit 0" > "$RT/sparkle/$tool"
+done
+chmod +x "$RT/stubs/"* "$RT/sparkle/"*
+: > "$RT/stub.log"
+sk() { rs_fn "REHEARSAL=$1 SPARKLE_BIN='$RT/sparkle' sparkle_tool ${(j: :)${(q)@[2,-1]}}"; }
+expect "repetitionen: generate_keys vägras (nyckelringen)" 70 "vägrar generate_keys" sk 1 generate_keys --account flimmer -p
+expect "repetitionen: sign_update --account vägras" 70 "vägrar sign_update" sk 1 sign_update --account flimmer "$RT/update.zip"
+expect "repetitionen: sign_update utan --ed-key-file vägras (läser annars nyckelringen)" 70 "vägrar sign_update" sk 1 sign_update "$RT/update.zip"
+expect "repetitionen: sign_update med både nyckelfil och --account vägras" 70 "vägrar" sk 1 sign_update --ed-key-file "$RT/key" --account x "$RT/update.zip"
+[[ ! -s "$RT/stub.log" ]] && ok "… och ingen av dem nådde Sparkles verktyg" || fail "… och ingen av dem nådde Sparkles verktyg" "$(cat "$RT/stub.log")"
+expect "repetitionen: sign_update --ed-key-file körs" 0 "" sk 1 sign_update --ed-key-file "$RT/key" -p "$RT/update.zip"
+expect "en riktig release: generate_keys körs (spärren gäller bara repetitionen)" 0 "" sk 0 generate_keys --account flimmer -p
+[[ "$(cat "$RT/stub.log")" == "sign_update --ed-key-file $RT/key -p $RT/update.zip"$'\n'"generate_keys --account flimmer -p" ]] \
+  && ok "… bara de två nådde verktygen" || fail "… bara de två nådde verktygen" "$(cat "$RT/stub.log")"
+[[ "$(grep -v '^ *#' "$RS" | grep -c '\$SPARKLE_BIN/')" == 1 ]] && grep -q '^\[\[ -d Vendor/Sparkle/Sparkle.xcframework && -x "$SPARKLE_BIN/sign_update"' "$RS" \
+  && ! grep -v '^ *#' "$RS" | grep -E '(generate_keys|sign_update) ' | grep -v 'sparkle_tool\|echo' | grep -q . \
+  && ok "release.sh kör Sparkles verktyg bara genom sparkle_tool (och spärren)" || fail "release.sh kör Sparkles verktyg bara genom sparkle_tool (och spärren)" "$(grep -n 'SPARKLE_BIN/\|generate_keys \|sign_update ' "$RS")"
+
+: > "$RT/stub.log"
+cat > "$RT/fence.zsh" <<'FENCE'
+source "$1"; rehearsal_forbid_tools
+forbidden=(
+  "security list-keychains" "notarytool history" "stapler staple x.app" "altool --list"
+  "spctl --assess x.app" "xcrun notarytool submit x.zip --keychain-profile p" "xcrun stapler staple x.dmg" "xcrun altool --list"
+  "codesign --sign 'Developer ID Application: X (T)' x" "codesign -s ABCDEF x" "codesign --sign=ABCDEF x"
+  "codesign --sign - --timestamp x" "codesign --timestamp=http://ts.example --sign - x"
+  "git tag -a v1 -m x" "git push origin v1" "curl -T x https://example.org/" "scp x h:" "sftp h" "ftp h" "rsync x h:"
+)
+allowed=("codesign --force --sign - x" "codesign -dvv x" "codesign --sign - --timestamp=none x" "codesign --verify --deep --strict x"
+  "git status --short" "xcrun --find clang")
+for c in $forbidden; do eval "$c" 2>/dev/null; rc=$?; (( rc == 70 )) || print -r -- "NOT REFUSED ($rc): $c"; done
+for c in $allowed; do eval "$c" 2>/dev/null || print -r -- "REFUSED: $c"; done
+FENCE
+fence_out=$(PATH="$RT/stubs:$PATH" zsh "$RT/fence.zsh" "$RSL" 2>&1)
+[[ -z "$fence_out" ]] && ok "spärren: nyckelringen, notarytool, stapler, altool, spctl, en identitet, tidsstämplar, git tag/push och varje uppladdning vägras med status 70; ad hoc, verifiering och git status går igenom" \
+  || fail "spärren: nyckelringen, notarytool, stapler, altool, spctl, en identitet, tidsstämplar, git tag/push och varje uppladdning vägras med status 70; ad hoc, verifiering och git status går igenom" "$fence_out"
+[[ "$(cat "$RT/stub.log")" == "codesign --force --sign - x"$'\n'"codesign -dvv x"$'\n'"codesign --sign - --timestamp=none x"$'\n'"codesign --verify --deep --strict x"$'\n'"git status --short"$'\n'"xcrun --find clang" ]] \
+  && ok "… de vägrade verktygen kördes aldrig (bara de tillåtna nådde verktygen på PATH)" || fail "… de vägrade verktygen kördes aldrig (bara de tillåtna nådde verktygen på PATH)" "$(cat "$RT/stub.log")"
+# The Developer ID export is refused by release.sh itself, where xcodebuild runs under the build
+# lock (the library decides, rehearsal_export_refused, and builds nothing). The guard is the line in
+# release.sh's rehearsal branch, read out of it and tried with a stand-in xcodebuild on PATH.
+expect "rehearsal_export_refused: -exportArchive vägras" 0 "Developer ID-exporten" rs_fn "rehearsal_export_refused -exportArchive -archivePath a"
+expect "rehearsal_export_refused: -allowProvisioningUpdates vägras" 0 "Developer ID-exporten" rs_fn "rehearsal_export_refused archive -allowProvisioningUpdates"
+expect "rehearsal_export_refused: ett vanligt arkiv vägras inte" 1 "" rs_fn "rehearsal_export_refused -project P -scheme Flimmer archive"
+xb_guard=$(grep -A3 '^  rehearsal_forbid_tools$' "$RS" | grep -E '^  xcodebuild\(\) \{ rehearsal_export_refused "\$@" && return 70; command xcodebuild "\$@"; \}$')
+if [[ -n "$xb_guard" ]]; then
+  : > "$RT/stub.log"
+  xb_out=$(PATH="$RT/stubs:$PATH" zsh -c "source '$RSL'; $xb_guard
+    xcodebuild -exportArchive -archivePath a 2>/dev/null; print -r -- \"export=\$?\"
+    xcodebuild archive -allowProvisioningUpdates 2>/dev/null; print -r -- \"provisioning=\$?\"
+    xcodebuild -project P archive; print -r -- \"archive=\$?\"" 2>&1)
+  [[ "$xb_out" == *"export=70"* && "$xb_out" == *"provisioning=70"* && "$xb_out" == *"archive=0"* && "$(cat "$RT/stub.log")" == "xcodebuild -project P archive" ]] \
+    && ok "release.sh i repetitionen: Developer ID-exporten och -allowProvisioningUpdates vägras (70) och når aldrig xcodebuild; arkivet går igenom" \
+    || fail "release.sh i repetitionen: Developer ID-exporten och -allowProvisioningUpdates vägras (70) och når aldrig xcodebuild; arkivet går igenom" "$xb_out / $(cat "$RT/stub.log")"
+else
+  fail "release.sh: xcodebuild-spärren saknas direkt efter rehearsal_forbid_tools" "$(grep -n -A3 'rehearsal_forbid_tools' "$RS")"
+fi
+
+# -- The signature check of the rehearsal, on its own. --
+expect "rehearsal_signature_problem: en ad hoc-signatur utan runtime och tidsstämpel är rätt" 0 "" \
+  rs_fn "[[ -z \"\$(rehearsal_signature_problem \$'Executable=/x\nCodeDirectory v=20500 size=1 flags=0x2(adhoc) hashes=1\nSignature=adhoc\nTeamIdentifier=not set')\" ]]"
+sig_out=$(rs_fn "rehearsal_signature_problem \$'Executable=/x\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1\nAuthority=Developer ID Application: X\nTimestamp=1 Dec 2026\nTeamIdentifier=V783A2L763'")
+[[ "$sig_out" == *"inte ad hoc"* && "$sig_out" == *"Team ID"* && "$sig_out" == *"hardened runtime"* && "$sig_out" == *"tidsstämpel"* && "$sig_out" == *"certifikat"* ]] \
+  && ok "… en Developer ID-signatur med runtime och tidsstämpel: alla fem fel sägs" || fail "… en Developer ID-signatur med runtime och tidsstämpel: alla fem fel sägs" "$sig_out"
+
+# -- The copy becomes the rehearsal's own, and is signed again without the runtime: on a sample
+#    bundle of /usr/bin/true, signed as the archive and embed-local-helper.sh leave it. --
+SA="$RT/sample/Flimmer.app"
+mkdir -p "$SA/Contents/MacOS" "$SA/Contents/Helpers"
+cp /usr/bin/true "$SA/Contents/MacOS/Flimmer"; cp /usr/bin/true "$SA/Contents/Helpers/node"
+cat > "$SA/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.brattoo.flimmer</string>
+<key>CFBundleExecutable</key><string>Flimmer</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>SUFeedURL</key><string>https://flimmer.brattoo.com/appcast.xml</string>
+<key>SUPublicEDKey</key><string>FLIMMER_SPARKLE_PUBLIC_KEY_NOT_SET</string>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>flimmer</string></array></dict></array>
+</dict></plist>
+PLIST
+cat > "$RT/sample/app.entitlements" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>com.apple.security.app-sandbox</key><true/>
+<key>com.apple.security.network.client</key><true/>
+<key>com.apple.security.temporary-exception.mach-lookup.global-name</key><array><string>com.brattoo.flimmer-spks</string><string>com.brattoo.flimmer-spki</string></array>
+</dict></plist>
+PLIST
+if codesign --force --sign - --options runtime --entitlements "$ROOT/Tools/local-tool.entitlements" --identifier com.brattoo.flimmer.rehearsal.helper.node "$SA/Contents/Helpers/node" >/dev/null 2>&1 \
+   && codesign --force --sign - --options runtime --entitlements "$RT/sample/app.entitlements" "$SA" >/dev/null 2>&1; then
+  expect "rehearsal_rebrand_app: provappen blir repetitionens" 0 "" rs_fn "rehearsal_rebrand_app '$SA' http://127.0.0.1:8765/appcast.xml '$ED_PUBLIC'"
+  sp() { /usr/libexec/PlistBuddy -c "Print :$1" "$SA/Contents/Info.plist" 2>/dev/null; }
+  [[ "$(sp CFBundleIdentifier)" == com.brattoo.flimmer.rehearsal && "$(sp SUFeedURL)" == http://127.0.0.1:8765/appcast.xml \
+     && "$(sp SUPublicEDKey)" == "$ED_PUBLIC" && "$(sp CFBundleURLTypes:0:CFBundleURLSchemes:0)" == flimmer-rehearsal ]] \
+    && ok "… Info.plist: bundle-id, flöde, publik nyckel och länkschema" || fail "… Info.plist: bundle-id, flöde, publik nyckel och länkschema" "$(/usr/libexec/PlistBuddy -c Print "$SA/Contents/Info.plist")"
+  expect "rehearsal_resign_without_runtime: allt signeras om" 0 "" rs_fn "rehearsal_resign_without_runtime '$SA'"
+  probs=""
+  for f in "$SA" "$SA/Contents/Helpers/node"; do probs+=$(rs_fn "rehearsal_signature_problem \"\$(codesign -dvv '$f' 2>&1)\""); done
+  [[ -z "$probs" ]] && ok "… appen och hjälparen: ad hoc, utan hardened runtime och tidsstämpel" || fail "… appen och hjälparen: ad hoc, utan hardened runtime och tidsstämpel" "$probs"
+  [[ "$(codesign -dv "$SA" 2>&1 | sed -n 's/^Identifier=//p')" == com.brattoo.flimmer.rehearsal \
+     && "$(codesign -dv "$SA/Contents/Helpers/node" 2>&1 | sed -n 's/^Identifier=//p')" == com.brattoo.flimmer.rehearsal.helper.node ]] \
+    && ok "… signaturens identifierare är repetitionens (behållaren följer den), hjälparens är kvar" || fail "… signaturens identifierare är repetitionens (behållaren följer den), hjälparens är kvar" "$(codesign -dv "$SA" 2>&1 | grep Identifier)"
+  [[ "$(rs_fn "app_sparkle_names '$SA'")" == "com.brattoo.flimmer.rehearsal-spks com.brattoo.flimmer.rehearsal-spki" ]] \
+    && ok "… Sparkle-namnen i appens entitlements är repetitionens egna" || fail "… Sparkle-namnen i appens entitlements är repetitionens egna" "$(rs_fn "app_sparkle_names '$SA'")"
+  app_ents=$(codesign -d --entitlements - --xml "$SA" 2>/dev/null | plutil -convert json -o - - 2>/dev/null)
+  node_ents=$(codesign -d --entitlements - --xml "$SA/Contents/Helpers/node" 2>/dev/null | plutil -convert json -o - - 2>/dev/null)
+  [[ "$app_ents" == *'"com.apple.security.app-sandbox":true'* && "$app_ents" == *'"com.apple.security.network.client":true'* \
+     && "$node_ents" == *'"com.apple.security.app-sandbox":true'* && "$node_ents" == *'"com.apple.security.inherit":true'* ]] \
+    && ok "… övriga entitlements är orörda (appens sandlåda och nätverk, hjälparens sandlåda och inherit)" || fail "… övriga entitlements är orörda (appens sandlåda och nätverk, hjälparens sandlåda och inherit)" "$app_ents / $node_ents"
+  codesign --verify --deep --strict "$SA" 2>/dev/null && ok "… och bunten klarar codesign --verify --deep --strict" || fail "… och bunten klarar codesign --verify --deep --strict"
+  expect "rehearsal_rebrand_app vägrar en app som inte är com.brattoo.flimmer (en gång till)" 1 "not com.brattoo.flimmer" \
+    rs_fn "rehearsal_rebrand_app '$SA' http://127.0.0.1:8765/appcast.xml '$ED_PUBLIC'"
+else
+  fail "kunde inte signera provappen (codesign)"
+fi
+
+# -- release.sh --rehearsal itself: the refusals, before anything is built or written. --
+rsr() { env -u CREATE_SPARKLE_KEY FLIMMER_BUILD_DIR="$RT/out" "$RS" "$@"; }
+FEED=http://127.0.0.1:8765/appcast.xml
+expect "--rehearsal utan nyckelfil och flöde: användningsfel" 2 "användning:" rsr --rehearsal
+expect "--rehearsal med bara nyckelfilen: användningsfel" 2 "användning:" rsr --rehearsal "$RT/key"
+for flag in --dry-run --full-checks --preflight-only "--profile x"; do
+  expect "--rehearsal med $flag: vägras" 2 "--rehearsal tar inte ${flag%% *}" rsr --rehearsal "$RT/key" $FEED ${(z)flag}
+done
+expect "--rehearsal med CREATE_SPARKLE_KEY=1: vägras" 2 "skapar aldrig en Sparkle-nyckel" env CREATE_SPARKLE_KEY=1 FLIMMER_BUILD_DIR="$RT/out" "$RS" --rehearsal "$RT/key" $FEED
+expect "--rehearsal mot den riktiga sajtens flöde: vägras" 2 "brattoo.com" rsr --rehearsal "$RT/key" https://flimmer.brattoo.com/appcast.xml
+expect "--rehearsal med en nyckelfil som saknas: vägras" 2 "finns inte" rsr --rehearsal "$RT/finns-inte" $FEED
+expect "--rehearsal med en fil som inte är en nyckel: vägras" 2 "ingen Ed25519-nyckel" rsr --rehearsal "$RT/garbage-key" $FEED
+expect "--rehearsal med en felaktig --version: vägras" 2 "--version" rsr --rehearsal "$RT/key" $FEED --version '1<2'
+expect "--version utan --rehearsal: vägras (en release tar versionen ur project.yml)" 2 "gäller bara --rehearsal" rsr --version 1.0 --dry-run
+[[ ! -e "$RT/out" ]] && ok "… och ingen av dem skrev något" || fail "… och ingen av dem skrev något" "$(ls -R "$RT/out" | head)"
+
+# A rehearsal run through the preflight, with every tool that could reach the keychain, Apple
+# or the network replaced on PATH by one that only writes down that it was called. It stops at
+# xcodegen (a stub that fails), the step before the archive, so nothing is built and the tree is
+# not touched; the vendor steps check Vendor/ and fetch nothing (FLIMMER_NO_FETCH=1).
+if [[ -x "$ROOT/Vendor/Sparkle/bin/sign_update" && -x "$ROOT/Vendor/node/node" && -x "$ROOT/Vendor/ffmpeg/ffmpeg" ]]; then
+  mkdir -p "$RT/server/scripts" "$RT/server/node_modules"
+  print -r -- '#!/bin/zsh
+exit 1' > "$RT/server/scripts/build-standalone-payload.sh"; chmod +x "$RT/server/scripts/build-standalone-payload.sh"
+  for tool in git codesign; do   # written down, then the real one
+    print -r -- "#!/bin/zsh
+print -r -- \"$tool \$*\" >> '$RT/stub.log'
+exec /usr/bin/$tool \"\$@\"" > "$RT/stubs/$tool"
+  done
+  print -r -- "#!/bin/zsh
+print -r -- \"xcodegen \$*\" >> '$RT/stub.log'
+exit 3" > "$RT/stubs/xcodegen"
+  : > "$RT/stub.log"
+  tree_before=$(git -C "$ROOT" status --porcelain 2>/dev/null | shasum)
+  out=$(env -u CREATE_SPARKLE_KEY PATH="$RT/stubs:$PATH" FLIMMER_BUILD_DIR="$RT/out" "$RS" --rehearsal "$RT/key" $FEED \
+    --version 9.9.9-rehearsal --build 9999 --server "$RT/server" 2>&1); rc=$?
+  [[ $rc == 3 && "$out" == *"REPETITION av Flimmer 9.9.9-rehearsal (9999)"* && "$out" == *"$ED_PUBLIC"* \
+     && "$out" == *"zip under http://127.0.0.1:8765/releases/"* && "$(grep -c '^xcodegen generate' "$RT/stub.log")" == 1 ]] \
+    && ok "en repetition går genom förberedelserna och vendorstegen fram till xcodegen, med versionen, flödet och engångsnyckeln" \
+    || fail "en repetition går genom förberedelserna och vendorstegen fram till xcodegen, med versionen, flödet och engångsnyckeln" "status $rc: $(print -r -- "$out" | tail -8)"
+  never=$(grep -E '^(security|xcrun|notarytool|stapler|altool|spctl|curl|scp|sftp|ftp|rsync|xcodebuild) |^git (.* )?(tag|push)( |$)' "$RT/stub.log")
+  [[ -z "$never" ]] && ok "… och nyckelringen, notarytool, stapler, spctl, xcodebuild, git tag/push och uppladdningarna anropades aldrig" \
+    || fail "… och nyckelringen, notarytool, stapler, spctl, xcodebuild, git tag/push och uppladdningarna anropades aldrig" "$never"
+  ! grep -E '^codesign ' "$RT/stub.log" | grep -vE -- '--sign -( |$)|^codesign -d|^codesign --verify' | grep -q . \
+    && ok "… och codesign, där det kördes, bara ad hoc eller för att läsa" || fail "… och codesign, där det kördes, bara ad hoc eller för att läsa" "$(grep '^codesign ' "$RT/stub.log")"
+  [[ "$(git -C "$ROOT" status --porcelain 2>/dev/null | shasum)" == "$tree_before" ]] \
+    && ok "… och trädet är orört" || fail "… och trädet är orört" "$(git -C "$ROOT" status --short)"
+else
+  print -- "  – Vendor/ saknas: repetitionens körning genom förberedelserna provas inte"
+fi
+rm -rf "$RT"
 
 print -- "\nStädning efter gästkopian (Tools/guest-clean.sh), på planterade mappar under build/:"
 GCL="$ROOT/build/guest-clean-test.$$"

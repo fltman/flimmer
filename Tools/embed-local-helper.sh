@@ -86,6 +86,9 @@ if [[ -n "$FFMPEG_DIR" ]]; then
     echo "Licence: GNU Lesser General Public License, version 2.1 or later (COPYING.LGPLv2.1 beside this file)."
     echo "They are separate programs that Flimmer runs; nothing of ffmpeg is linked into Flimmer."
     echo "Source: the unmodified official release named below, from https://ffmpeg.org/releases/."
+    echo "Brattoo AB publishes the same tarball beside the download, under"
+    echo "https://flimmer.brattoo.com/releases/lgpl-sources/ (THIRD_PARTY_NOTICES.md names each file),"
+    echo "and sends it on request for three years: open an issue at https://github.com/fltman/flimmer."
     echo "To build the same binaries, or your own replacement: Tools/build-ffmpeg.sh in Flimmer's"
     echo "source (https://github.com/fltman/flimmer) runs exactly the configure line below."
     echo

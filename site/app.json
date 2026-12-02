@@ -4,10 +4,12 @@
   "tagline": "From script to screen, on one infinite canvas.",
   "summary": "Flimmer is a native Mac studio for AI film production that works entirely on your Mac, with no account and no server: write the script, build the storyboard and shot list, generate images, video and voices with your own AI keys, cut it on the timeline and plan the shoot. When you want to work as a team, connect to a Flimmer server you run yourself and work in the same project live.",
   "kind": "video",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "requires": "macOS 27 or later, Apple silicon",
   "hero": "screens/hero.webp",
   "video": "https://youtu.be/3i6t-scQvRo",
+  "source": "https://github.com/fltman/flimmer",
+  "download": "https://flimmer.brattoo.com/releases/Flimmer-0.9.0.dmg",
   "videos": [
     {
       "url": "https://youtu.be/A7PhjnX8EMU",

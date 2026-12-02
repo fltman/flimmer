@@ -62,7 +62,7 @@ Flimmer is free and open source under the MIT License, and so is its server. The
 
 The AI features cost what your providers charge you, on your own keys, billed directly by each provider; Flimmer adds nothing on top. **Start with one OpenRouter key**: it covers text, the Copilot, the screenplay tools, image analysis and image models such as Gemini. Add fal.ai for video and lip sync, and ElevenLabs for voices, when you want them. On this Mac the keys go under **Flimmer › Settings… › Way of Working**; with a server, in the workspace's settings, under **API Keys**.
 
-Source code: the server's is at [github.com/fltman/flimmer-server](https://github.com/fltman/flimmer-server); the app's link comes with the first public release. <!-- app link set at release -->
+Source code: the app's is at [github.com/fltman/flimmer](https://github.com/fltman/flimmer), and the server's at [github.com/fltman/flimmer-server](https://github.com/fltman/flimmer-server). Questions and bug reports go in the app repository's issues.
 
 If you want to support the work, you can do so on [Patreon](https://www.patreon.com/AndersBjarby).
 

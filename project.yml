@@ -17,8 +17,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.9.0"
+    CURRENT_PROJECT_VERSION: "3"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     # Enhanced Security (pointer authentication/arm64e, stack zero-init, typed allocators,
@@ -52,11 +52,11 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Updates (Sparkle). The feed is the appcast on Flimmer's site. SUPublicEDKey is a
-        # placeholder until the first real release: while it is, the updater never starts
-        # (see SparkKit's UpdatePolicy) and Tools/release.sh refuses a real release.
+        # Updates (Sparkle). The feed is the appcast on Flimmer's site. SUPublicEDKey is the
+        # public half of Flimmer's own EdDSA key (login keychain, account "flimmer", created for
+        # 0.9.0); Tools/release.sh checks that it matches the keychain's before a release.
         SUFeedURL: https://flimmer.brattoo.com/appcast.xml
-        SUPublicEDKey: FLIMMER_SPARKLE_PUBLIC_KEY_NOT_SET
+        SUPublicEDKey: pCvWuUgRbWqT/CLWNO6+MhSDU7cYDGsliUuHpEoquOA=
         SUEnableAutomaticChecks: true
         # Sandboxed app: Sparkle installs through its Installer XPC service. No downloader
         # service (SUEnableDownloaderService): Flimmer already has network.client.

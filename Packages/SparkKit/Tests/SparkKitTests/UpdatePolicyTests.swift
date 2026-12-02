@@ -21,12 +21,15 @@ import Testing
         #expect(decision.disabledHelp == L("updates.disabled.noKey"))
     }
 
-    @Test func theProjectStillShipsThePlaceholder() throws {
-        // project.yml must keep the placeholder until the owner sets the real key on release day.
+    @Test func theProjectShipsFlimmersRealKey() throws {
+        // Since 0.9.0 project.yml carries the public half of Flimmer's own Sparkle key (keychain
+        // account "flimmer"), never the placeholder and never Glimmer's.
         let project = URL(filePath: #filePath).deletingLastPathComponent()
             .appending(path: "../../../../project.yml").standardized
         let text = try String(contentsOf: project, encoding: .utf8)
-        #expect(text.contains("SUPublicEDKey: \(UpdatePolicy.placeholderPublicKey)"))
+        #expect(!text.contains("SUPublicEDKey: \(UpdatePolicy.placeholderPublicKey)"))
+        #expect(text.contains("SUPublicEDKey: pCvWuUgRbWqT/CLWNO6+MhSDU7cYDGsliUuHpEoquOA="))
+        #expect(!UpdatePolicy.isPlaceholder("pCvWuUgRbWqT/CLWNO6+MhSDU7cYDGsliUuHpEoquOA="))
     }
 
     @Test func missingBlankOrMalformedKeysCountAsNoKey() {

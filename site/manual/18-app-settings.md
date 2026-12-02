@@ -11,7 +11,7 @@ The app settings window has the tabs **General**, **Account**, **Way of Working*
 
 ## General
 
-**Updates** has **Check for updates automatically**. Flimmer looks for new versions on flimmer.brattoo.com and asks before anything is installed. **Flimmer › Check for Updates…** looks right away. In a build made before the first public release, or one you build yourself without an update key, both are dimmed and say why.
+**Updates** has **Check for updates automatically**. Flimmer looks for new versions on flimmer.brattoo.com and asks before anything is installed. **Flimmer › Check for Updates…** looks right away. If Flimmer is on an external disk, macOS asks during an update whether “Flimmer” may access files on a removable volume, and **Don’t Allow** stops the update; keep Flimmer in **Applications** on the startup disk to avoid that. In a build made before the first public release, or one you build yourself without an update key, both are dimmed and say why.
 
 ## Appearance
 

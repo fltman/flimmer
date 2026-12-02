@@ -37,7 +37,12 @@ on where each text comes from; `NATIVE-LIBRARIES.txt` is all of them in one docu
 **Who offers the source.** For everything here that is under the LGPL (ffmpeg; the LGPL
 libraries of `canvas`; libvips and the LGPL libraries in it), the source is published beside
 each download of Flimmer and is sent on request for three years, by **Brattoo AB**, the
-company that signs the app. The details are under each heading below.
+company that signs the app. For Flimmer 0.9.0 the files are at
+[flimmer.brattoo.com/releases/lgpl-sources/](https://flimmer.brattoo.com/releases/lgpl-sources/),
+beside the DMG and the zip under `https://flimmer.brattoo.com/releases/`; each file is named
+under "Source code of the LGPL parts: the published files" below. To ask for the source, open
+an issue at [github.com/fltman/flimmer](https://github.com/fltman/flimmer). The details are
+under each heading below.
 
 Two acknowledgements that the licences ask for in a product's documentation: this software is
 based in part on the work of the Independent JPEG Group; and portions of this software are
@@ -253,7 +258,9 @@ together from pinned, verified sources and signs each binary.
 - **Source, and the offer of it.** The source is exactly the tarball above; Flimmer changes
   nothing in it. It is available from ffmpeg.org at that address, and **Brattoo AB**, the
   company that signs Flimmer, publishes the same tarball beside each download of Flimmer
-  that contains these binaries. In addition, for three years from each such release,
+  that contains these binaries: for 0.9.0,
+  `https://flimmer.brattoo.com/releases/lgpl-sources/ffmpeg-8.1.3.tar.xz`, with its release
+  signature `ffmpeg-8.1.3.tar.xz.asc` beside it. In addition, for three years from each such release,
   Brattoo AB will send the same source to anyone who asks (an issue at
   [github.com/fltman/flimmer](https://github.com/fltman/flimmer), or the contact on
   [flimmer.brattoo.com](https://flimmer.brattoo.com)), for no more than the cost of sending it.
@@ -461,10 +468,15 @@ can, and the sharp-libvips project publishes the scripts that build it.
 (`versions.json` in the package, the table above) and the patches are the sharp-libvips
 project's, at [github.com/lovell/sharp-libvips](https://github.com/lovell/sharp-libvips),
 tag `v1.2.4`; each library's source is the upstream release of the version in the table.
-Brattoo AB publishes that source (the tagged scripts and the source tarballs of the LGPL
-libraries they name) beside each download of Flimmer that contains this library, and for
-three years from each such release sends it to anyone who asks, the same way as for ffmpeg
-above.
+Brattoo AB publishes that source (the tagged scripts, the source tarballs of the LGPL
+libraries they name, and the three patches the scripts apply to them) beside each download of
+Flimmer that contains this library, and for three years from each such release sends it to
+anyone who asks, the same way as for ffmpeg above. For 0.9.0 the files are under
+`https://flimmer.brattoo.com/releases/lgpl-sources/` and are named under "Source code of the
+LGPL parts: the published files" below. Read from `build/posix.sh` at the tag (2026-12-02):
+the script fetches exactly the versions in the table, applies
+`glib-without-gregex.patch` to GLib, and applies `libvips-cpp-soversion.patch` and
+`vips-8-heifsave-disable-hbr-support.patch` to libvips, besides its own `sed` edits.
 
 Not verified here: the licence column is the sharp-libvips project's own statement, not read
 from each library's source. The package's `README.md` carries the project's own table (the
@@ -501,8 +513,10 @@ LGPL library here is a file of its own, loaded at run time, and no LGPL code is 
 the MIT-licensed add-on or into any other binary**; each can be replaced by another build of
 the same library (and the bundle signed again), which is how the LGPL's condition is met.
 One thing is built in: `librsvg-2.2.dylib` is written in Rust and contains the Rust crates it
-uses (among them `cssparser` and `selectors`, MPL 2.0; the others MIT or Apache-2.0); they are
-part of librsvg's own source release.
+uses (among them `cssparser` 0.35.0 and `selectors` 0.31.0, MPL 2.0; the others MIT or
+Apache-2.0). librsvg's source release does not carry the crates themselves: its `Cargo.lock`
+names every crate and its exact version, and their source is on
+[crates.io](https://crates.io). The same holds for the librsvg built into libvips (2.61.2).
 
 | Files | Library and version | How the version was established | Licence | Text |
 |---|---|---|---|---|
@@ -591,25 +605,24 @@ as it was on 2026-01-10:
 
 Brattoo AB publishes these sources (the tarballs and the two patches) beside each download of
 Flimmer that contains the libraries, and for three years from each such release sends them
-to anyone who asks, the same way as for ffmpeg above. Flimmer changes nothing in the
-libraries.
+to anyone who asks, the same way as for ffmpeg above. For 0.9.0 the files are under
+`https://flimmer.brattoo.com/releases/lgpl-sources/` and are named under "Source code of the
+LGPL parts: the published files" below. Flimmer changes nothing in the libraries.
 
 Established since (2026-11-15), and no longer an assumption: the libraries are Homebrew's
 bottles, and each bottle's own formula names the source, checksum and patches written above
-(bottle identity). Not verified here: the tarballs themselves were not downloaded, so their
-checksums were not recomputed, and no library was rebuilt from its source to compare.
+(bottle identity). The eight tarballs were downloaded on 2026-12-02, and each one's SHA-256
+is the one in the table; Homebrew's GLib patch has the SHA-256 that Homebrew's formula pins
+for it (`d846efd0bf62918350da94f850db33b0f8727fece9bfaf8164566e3094e80c97`). Not verified
+here: the pango patch was taken from pango's own repository (GitLab generates it; Homebrew's
+pinned checksum for it was not on hand), and no library was rebuilt from its source to
+compare.
 
-**For the owner** (two points, both about the offer above and the same offer for libvips):
-
-1. *Publish the sources as files, or narrow the offer?* The paragraphs above promise the
-   tarballs beside each download.
-   **Recommendation (a recommendation, not a decision):** publish
-   the tarballs as files beside the download. That is simpler to fulfil than an offer on
-   request that has to be honoured for three years, and it does not depend on other
-   projects' servers staying where they are.
-2. *That Homebrew's bottles came from the named formula revisions.* This is now shown by the
-   bottles themselves (bottle identity) for all 30 libraries, with the limits stated in
-   "Not verified here"; what is left is for the owner to accept that evidence.
+**For the owner:** *that Homebrew's bottles came from the named formula revisions.* This is
+shown by the bottles themselves (bottle identity) for all 30 libraries, with the limits
+stated in "Not verified here"; what is left is for the owner to accept that evidence. The
+sources are published as files beside the download (the section below), not only offered
+on request.
 
 ### Skia (@napi-rs/canvas)
 
@@ -710,6 +723,42 @@ pdf.js also ships, as data: the Liberation fonts (SIL OFL 1.1) and Foxit's stand
 (BSD 3-clause) in `pdfjs-dist/standard_fonts`, Adobe's CMap files (BSD 3-clause) in
 `pdfjs-dist/cmaps`, colour profiles in `pdfjs-dist/iccs`, and OpenJPEG (BSD 2-clause) and qcms
 (MIT) as WebAssembly in `pdfjs-dist/wasm`; each folder has its licence file.
+
+### Source code of the LGPL parts: the published files
+
+For Flimmer 0.9.0, **Brattoo AB** publishes these files at
+[flimmer.brattoo.com/releases/lgpl-sources/](https://flimmer.brattoo.com/releases/lgpl-sources/),
+beside the DMG and the zip under `https://flimmer.brattoo.com/releases/`. `SHA256SUMS` in the
+same folder has every file's SHA-256 (`shasum -a 256 -c SHA256SUMS`). For three years from
+the release Brattoo AB will also send the same files to anyone who asks: open an issue at
+[github.com/fltman/flimmer](https://github.com/fltman/flimmer). They were downloaded on
+2026-12-02 from the addresses named in the sections above; ffmpeg's tarball is the file the
+binaries were built from.
+
+| File (under `releases/lgpl-sources/`) | For |
+|---|---|
+| `ffmpeg-8.1.3.tar.xz`, `ffmpeg-8.1.3.tar.xz.asc` | ffmpeg and ffprobe |
+| `cairo-1.18.4.tar.xz`, `cairo-1.18.4.tar.xz.sha256sum` | `canvas` and libvips |
+| `pango-1.57.0.tar.xz`, `pango-1.57.0.sha256sum` | `canvas` and libvips |
+| `fribidi-1.0.16.tar.xz` | `canvas` and libvips |
+| `glib-2.86.3.tar.xz`, `glib-2.86.3.sha256sum` | `canvas` |
+| `gdk-pixbuf-2.44.4.tar.xz`, `gdk-pixbuf-2.44.4.sha256sum` | `canvas` |
+| `librsvg-2.61.3.tar.xz`, `librsvg-2.61.3.sha256sum` | `canvas` |
+| `gettext-0.26.tar.gz`, `gettext-0.26.tar.gz.sig` | `canvas` (libintl) |
+| `graphite2-1.3.14.tgz` | `canvas` |
+| `patches/pango-4403954455f2b4a815b32e11c44f79b2e665e94c.diff` | `canvas` (Homebrew's pango 1.57.0_1) |
+| `patches/homebrew-glib-hardcoded-paths.diff` | `canvas` (Homebrew's GLib) |
+| `sharp-libvips-1.2.4.tar.gz` | libvips: the sharp-libvips build scripts at tag `v1.2.4` |
+| `vips-8.17.3.tar.xz` | libvips |
+| `glib-2.86.1.tar.xz`, `glib-2.86.1.sha256sum` | libvips |
+| `librsvg-2.61.2.tar.xz`, `librsvg-2.61.2.sha256sum` | libvips |
+| `libexif-0.6.25.tar.xz` | libvips |
+| `libheif-1.20.2.tar.gz` | libvips |
+| `proxy-libintl-0.5.tar.gz` | libvips |
+| `patches/sharp-libvips-glib-without-gregex.patch` | libvips (applied to GLib 2.86.1) |
+| `patches/sharp-libvips-libvips-cpp-soversion.patch` | libvips |
+| `patches/sharp-libvips-vips-8-heifsave-disable-hbr-support.patch` | libvips |
+| `SHA256SUMS`, `FETCHED-AT.txt` | the checksums of every file, and when they were downloaded |
 
 ### Flagged npm licences
 
@@ -1058,7 +1107,7 @@ Without a licence file of their own in the package (the licence is the one their
 | whatwg-url | 5.0.0 | MIT | `node_modules/whatwg-url/LICENSE.txt` |
 | wide-align | 1.1.5 | ISC | `node_modules/wide-align/LICENSE` |
 | wrappy | 1.0.2 | ISC | `node_modules/wrappy/LICENSE` |
-| ws | 8.19.0 | MIT | `node_modules/ws/LICENSE` |
+| ws | 8.23.1 | MIT | `node_modules/ws/LICENSE` |
 | xmlbuilder | 10.1.1 | MIT | `node_modules/xmlbuilder/LICENSE` |
 | xtend | 4.0.2 | MIT | `node_modules/xtend/LICENSE` |
 | y-prosemirror | 1.3.7 | MIT | `node_modules/y-prosemirror/LICENSE` |

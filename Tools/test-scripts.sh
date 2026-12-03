@@ -1887,11 +1887,79 @@ xmllint --noout "$RT/appcast.xml" 2>/dev/null \
    && "$(ac_read 'string(/rss/channel/item/*[local-name()="releaseNotesLink" and @xml:lang="sv"])')" == https://x.example/releases/notes/1.2.3.sv.html ]] \
   && ok "med versionsnyheter: den engelska sidan, och den svenska med xml:lang=\"sv\"" \
   || fail "med versionsnyheter: den engelska sidan, och den svenska med xml:lang=\"sv\"" "$(cat "$RT/appcast.xml")"
-grep -q '"$ZIP_LENGTH" "$ED_SIGNATURE" "$NOTE" "$TITLE_SUFFIX" "$NOTES_URL"$' "$RS" && grep -qF 'NOTES_URL="${DOWNLOAD_PREFIX}notes/$VERSION"' "$RS" \
+grep -q '"$ZIP_LENGTH" "$ED_SIGNATURE" "$NOTE" "$TITLE_SUFFIX" "$NOTES_URL" "$PREVIOUS_APPCAST"$' "$RS" && grep -qF 'NOTES_URL="${DOWNLOAD_PREFIX}notes/$VERSION"' "$RS" \
   && ok "release.sh länkar docs/release-notes/<version>.en.html och .sv.html under releases/notes/" \
   || fail "release.sh länkar docs/release-notes/<version>.en.html och .sv.html under releases/notes/"
 ! grep -v '^ *#' "$RS" | grep -q '<link>' && grep -q '^release_write_appcast "$APPCAST" ' "$RS" \
   && ok "release.sh skriver appcasten bara genom release_write_appcast (inget eget <link>)" || fail "release.sh skriver appcasten bara genom release_write_appcast (inget eget <link>)"
+
+# -- The earlier releases stay in the feed (PREVIOUS_APPCAST): the new item first, then the
+#    published items verbatim, line for line. The sample is shaped as 0.9.0's published feed
+#    (a blank line where the comment would be, the enclosure's signature last), with made-up values. --
+cat > "$RT/published.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Flimmer</title>
+    <link>https://flimmer.brattoo.com/</link>
+    <language>en</language>
+    <item>
+      <title>Flimmer 1.2.2</title>
+      <pubDate>Wed, 02 Dec 2026 20:05:39 +0000</pubDate>
+      <sparkle:version>1000</sparkle:version>
+      <sparkle:shortVersionString>1.2.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://x.example/releases/notes/1.2.2.en.html</sparkle:releaseNotesLink>
+      <sparkle:releaseNotesLink xml:lang="sv">https://x.example/releases/notes/1.2.2.sv.html</sparkle:releaseNotesLink>
+      <enclosure url="https://x.example/releases/Flimmer-1.2.2.zip" length="133229933" type="application/octet-stream" sparkle:edSignature="UFVCTElTSEVEIFNJR05BVFVSRQ=="/>
+    </item>
+  </channel>
+</rss>
+EOF
+ac_items() { awk '/^[[:space:]]*<item>[[:space:]]*$/ { on = 1 } on { print } /^[[:space:]]*<\/item>[[:space:]]*$/ { on = 0 }' "$1"; }
+ac_builds() { local f=$1 n i; n=$(xmllint --xpath 'count(/rss/channel/item)' "$f" 2>/dev/null); for (( i = 1; i <= n; i++ )); do print -r -- "$(xmllint --xpath "string(/rss/channel/item[$i]/*[local-name()='version'])" "$f")"; done; }
+# ac_kept <earlier feed> <new feed>: the earlier feed's items are the new feed's last lines of items, unchanged.
+ac_kept() { diff <(ac_items "$1") <(ac_items "$2" | tail -n "$(ac_items "$1" | wc -l | tr -d ' ')"); }
+expect "med det tidigare flödet: appcasten skrivs och klarar xmllint" 0 "" \
+  rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 1001 27.0 'https://x.example/releases/Flimmer-1.2.3.zip' 1 'TkVX' '' '' 'https://x.example/releases/notes/1.2.3' '$RT/published.xml'"
+[[ "$(ac_builds "$RT/appcast.xml")" == $'1001\n1000' && "$(ac_read 'string(/rss/channel/item[1]/*[local-name()="shortVersionString"])')" == 1.2.3 \
+   && "$(ac_read 'string(/rss/channel/item[1]/enclosure/@*[local-name()="edSignature"])')" == TkVX ]] \
+  && ok "… den nya releasen först (1001), den publicerade efter (1000)" || fail "… den nya releasen först (1001), den publicerade efter (1000)" "$(cat "$RT/appcast.xml")"
+ac_kept "$RT/published.xml" "$RT/appcast.xml" >/dev/null \
+  && ok "… den publicerade releasens item är ordagrant kvar, rad för rad (signatur, längd, datum, versionsnyheter)" \
+  || fail "… den publicerade releasens item är ordagrant kvar, rad för rad (signatur, längd, datum, versionsnyheter)" "$(ac_kept "$RT/published.xml" "$RT/appcast.xml")"
+cp "$RT/appcast.xml" "$RT/published-2.xml"
+rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.4 1002 27.0 'https://x.example/releases/Flimmer-1.2.4.zip' 1 'TkVYVA==' '' '' '' '$RT/published-2.xml'" >/dev/null 2>&1
+[[ "$(ac_builds "$RT/appcast.xml")" == $'1002\n1001\n1000' ]] && ac_kept "$RT/published-2.xml" "$RT/appcast.xml" >/dev/null \
+  && ok "… och nästa release behåller båda: 1002, 1001, 1000, de två äldre ordagrant" || fail "… och nästa release behåller båda: 1002, 1001, 1000, de två äldre ordagrant" "$(cat "$RT/appcast.xml")"
+expect "det tidigare flödet har redan den nya versionen: vägras" 2 "samma som den nya" \
+  rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.2 1001 27.0 'https://x.example/releases/Flimmer-1.2.2.zip' 1 'TkVX' '' '' '' '$RT/published.xml'"
+expect "det tidigare flödet har redan det nya byggnumret: vägras" 2 "samma som den nya" \
+  rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 1000 27.0 'https://x.example/releases/Flimmer-1.2.3.zip' 1 'TkVX' '' '' '' '$RT/published.xml'"
+expect "det tidigare flödet har ett högre byggnummer: vägras" 2 "högre än den nya" \
+  rs_fn "release_write_appcast '$RT/appcast.xml' 1.2.3 999 27.0 'https://x.example/releases/Flimmer-1.2.3.zip' 1 'TkVX' '' '' '' '$RT/published.xml'"
+print -r -- '<rss><channel><item>' > "$RT/broken.xml"
+expect "det tidigare flödet är ingen välformad XML: vägras" 2 "välformad" rs_fn "release_check_previous '$RT/broken.xml' 1.2.3 1001"
+expect "det tidigare flödet finns inte: vägras" 2 "finns inte" rs_fn "release_check_previous '$RT/missing.xml' 1.2.3 1001"
+print -r -- '<?xml version="1.0"?><rss version="2.0"><channel><title>Flimmer</title></channel></rss>' > "$RT/empty.xml"
+expect "det tidigare flödet har ingen item: vägras" 2 "ingen <item>" rs_fn "release_check_previous '$RT/empty.xml' 1.2.3 1001"
+print -r -- '<?xml version="1.0"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>
+<item><sparkle:version>1000</sparkle:version></item>
+</channel></rss>' > "$RT/oneline.xml"
+expect "det tidigare flödets item står inte på egna rader: vägras (inget kopieras utan att tolkas)" 2 "egna rader" rs_fn "release_check_previous '$RT/oneline.xml' 1.2.3 1001"
+rs_fn "release_write_appcast '$RT/appcast-refused.xml' 1.2.2 1001 27.0 'https://x.example/releases/Flimmer-1.2.2.zip' 1 'TkVX' '' '' '' '$RT/published.xml'" >/dev/null 2>&1
+[[ ! -e "$RT/appcast-refused.xml" ]] && ok "… och en vägran skriver ingen appcast" || fail "… och en vägran skriver ingen appcast" "$(cat "$RT/appcast-refused.xml")"
+# release.sh: a real release requires PREVIOUS_APPCAST (or PREVIOUS_APPCAST=none), and checks it
+# before the vendor steps, the checks and the archive, so a wrong feed stops the preflight.
+prev_line=$(grep -n '^  release_check_previous "$PREVIOUS_APPCAST" "$VERSION" "$BUILD" || exit 2$' "$RS" | cut -d: -f1)
+[[ -n "$prev_line" ]] && (( prev_line < $(grep -n '^Tools/fetch-node.sh' "$RS" | cut -d: -f1) )) \
+  && (( prev_line < $(grep -n '^  Tools/check.sh ' "$RS" | cut -d: -f1) )) \
+  && grep -q '^elif (( REAL )); then$' <(sed -n "$prev_line,$(( prev_line + 3 ))p" "$RS") \
+  && grep -qx '  PREVIOUS_APPCAST=""' "$RS" && grep -q '"$PREVIOUS_APPCAST" == none' "$RS" \
+  && ok "release.sh: en riktig release kräver PREVIOUS_APPCAST (eller none) och prövar flödet före bygget" \
+  || fail "release.sh: en riktig release kräver PREVIOUS_APPCAST (eller none) och prövar flödet före bygget" "$(grep -n 'PREVIOUS_APPCAST' "$RS")"
 
 # -- The DMG: diskutil image create from, not the deprecated hdiutil create. --
 ! grep -v '^ *#' "$RS" | grep -q 'hdiutil' && grep -q '^release_make_dmg "$OUT/dmg" "Flimmer $VERSION" "$DMG"' "$RS" \

@@ -11009,6 +11009,23 @@
         }
       }
     },
+    "licenses.doc.mpl20" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mozilla Public License 2.0 (Rust crates in librsvg and Skia)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mozilla Public License 2.0 (Rust-paket i librsvg och Skia)"
+          }
+        }
+      }
+    },
     "licenses.doc.native" : {
       "extractionState" : "manual",
       "localizations" : {

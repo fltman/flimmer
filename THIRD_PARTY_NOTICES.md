@@ -37,7 +37,7 @@ on where each text comes from; `NATIVE-LIBRARIES.txt` is all of them in one docu
 **Who offers the source.** For everything here that is under the LGPL (ffmpeg; the LGPL
 libraries of `canvas`; libvips and the LGPL libraries in it), the source is published beside
 each download of Flimmer and is sent on request for three years, by **Brattoo AB**, the
-company that signs the app. For Flimmer 0.9.0 the files are at
+company that signs the app. For Flimmer 0.9.0 and 0.9.1 the files are at
 [flimmer.brattoo.com/releases/lgpl-sources/](https://flimmer.brattoo.com/releases/lgpl-sources/),
 beside the DMG and the zip under `https://flimmer.brattoo.com/releases/`; each file is named
 under "Source code of the LGPL parts: the published files" below. To ask for the source, open
@@ -258,7 +258,7 @@ together from pinned, verified sources and signs each binary.
 - **Source, and the offer of it.** The source is exactly the tarball above; Flimmer changes
   nothing in it. It is available from ffmpeg.org at that address, and **Brattoo AB**, the
   company that signs Flimmer, publishes the same tarball beside each download of Flimmer
-  that contains these binaries: for 0.9.0,
+  that contains these binaries: for 0.9.0 and 0.9.1,
   `https://flimmer.brattoo.com/releases/lgpl-sources/ffmpeg-8.1.3.tar.xz`, with its release
   signature `ffmpeg-8.1.3.tar.xz.asc` beside it. In addition, for three years from each such release,
   Brattoo AB will send the same source to anyone who asks (an issue at
@@ -471,7 +471,7 @@ tag `v1.2.4`; each library's source is the upstream release of the version in th
 Brattoo AB publishes that source (the tagged scripts, the source tarballs of the LGPL
 libraries they name, and the three patches the scripts apply to them) beside each download of
 Flimmer that contains this library, and for three years from each such release sends it to
-anyone who asks, the same way as for ffmpeg above. For 0.9.0 the files are under
+anyone who asks, the same way as for ffmpeg above. For 0.9.0 and 0.9.1 the files are under
 `https://flimmer.brattoo.com/releases/lgpl-sources/` and are named under "Source code of the
 LGPL parts: the published files" below. Read from `build/posix.sh` at the tag (2026-12-02):
 the script fetches exactly the versions in the table, applies
@@ -513,10 +513,36 @@ LGPL library here is a file of its own, loaded at run time, and no LGPL code is 
 the MIT-licensed add-on or into any other binary**; each can be replaced by another build of
 the same library (and the bundle signed again), which is how the LGPL's condition is met.
 One thing is built in: `librsvg-2.2.dylib` is written in Rust and contains the Rust crates it
-uses (among them `cssparser` 0.35.0 and `selectors` 0.31.0, MPL 2.0; the others MIT or
-Apache-2.0). librsvg's source release does not carry the crates themselves: its `Cargo.lock`
-names every crate and its exact version, and their source is on
-[crates.io](https://crates.io). The same holds for the librsvg built into libvips (2.61.2).
+uses. The same holds for the librsvg built into libvips (2.61.2).
+
+**librsvg's Rust crates.** librsvg's source release does not carry the crates themselves: its
+`Cargo.lock` names every crate with its exact version and SHA-256, and the crates come from
+[crates.io](https://crates.io). So Brattoo AB publishes them too, beside the download, under
+`https://flimmer.brattoo.com/releases/lgpl-sources/librsvg-crates/`: 480 `.crate` files, every
+crate that the `Cargo.lock` of librsvg 2.61.3 (this library) or of librsvg 2.61.2 (the one in
+libvips) takes from crates.io, each file as crates.io serves it, and `SHA256SUMS` beside them
+with the checksums the two `Cargo.lock` files pin (`shasum -a 256 -c SHA256SUMS`). The set is
+larger than what is linked into the macOS binaries, since a `Cargo.lock` also names the crates
+for other platforms (Windows, WebAssembly, Android and others) and those librsvg uses only for
+its tests and benchmarks; all of them are published, as `cargo vendor` would gather them. They
+are sent on request for three years the same way as the rest of the LGPL sources.
+
+Their licences, read from each crate's own `Cargo.toml` (2026-12-02): six crates are under the
+**Mozilla Public License 2.0** alone: `cssparser` 0.35.0, `cssparser-color` 0.3.0,
+`cssparser-macros` 0.6.1, `selectors` 0.31.0, `dtoa-short` 0.3.5 and `mp4parse` 0.17.0. The
+MPL 2.0 lets them ship inside a binary under other terms as long as their source is available
+to those who receive the binary and they are told how to get it; the published crates and this
+paragraph do that, and Flimmer changes none of them. The licence's full text is in
+[Licenses/MPL-2.0.txt](Licenses/MPL-2.0.txt) (in the app: Help › Licenses; in the bundle:
+`Contents/Resources/licenses/MPL-2.0.txt`), copied unchanged from
+the `LICENSE` file of the `cssparser` 0.35.0 crate (the same file is in `cssparser-macros` and
+`mp4parse`; `dtoa-short`'s copy differs only by one space at the end of a line), and it is at
+[mozilla.org/MPL/2.0](https://mozilla.org/MPL/2.0/). Every other crate is under MIT,
+Apache-2.0 (some with the LLVM exception), BSD 2-clause or 3-clause, ISC, Zlib, Unicode-3.0,
+BSL-1.0, 0BSD or the Unlicense, or offers a choice among them; `r-efi` 5.3.0, a crate for UEFI
+firmware that no Mac build uses, offers the LGPL 2.1 or later beside MIT and Apache-2.0. **No
+crate is under the GPL.** Not established: that the canvas and sharp-libvips prebuilds were
+built with the two `Cargo.lock` files unchanged; their build recipes have not been read.
 
 | Files | Library and version | How the version was established | Licence | Text |
 |---|---|---|---|---|
@@ -605,7 +631,7 @@ as it was on 2026-01-10:
 
 Brattoo AB publishes these sources (the tarballs and the two patches) beside each download of
 Flimmer that contains the libraries, and for three years from each such release sends them
-to anyone who asks, the same way as for ffmpeg above. For 0.9.0 the files are under
+to anyone who asks, the same way as for ffmpeg above. For 0.9.0 and 0.9.1 the files are under
 `https://flimmer.brattoo.com/releases/lgpl-sources/` and are named under "Source code of the
 LGPL parts: the published files" below. Flimmer changes nothing in the libraries.
 
@@ -663,7 +689,7 @@ what the add-on does:
 | libavif | **1.0.4** | the file states no version (libavif's messages are in it, its version string is not). `Cargo.toml` at the tag asks for `libavif-sys` 0.17, and the only release of that line on crates.io is `0.17.0+libavif.1.0.4`, which carries libavif 1.0.4's source. Skia's own libavif is off (`skia_use_libavif=false`) | BSD 2-clause, and the licences of the code it includes, in its licence file | [libavif-LICENSE](Licenses/native/libavif-LICENSE.txt) |
 | aom (AV1, for AVIF stills) | **3.11.0** | the version string in the binary ("AOMedia Project AV1 Encoder v3.11.0"); certain. It is what the crate `libaom-sys` `0.17.2+libaom.3.11.0` builds | BSD 2-clause, with the Alliance for Open Media Patent License 1.0 | [aom-LICENSE](Licenses/native/aom-LICENSE.txt) |
 | mimalloc | not read | its strings are in the binary; `Cargo.toml` (`mimalloc-safe`) | MIT (© Microsoft Corporation, Daan Leijen) | the MIT text below |
-| Rust crates: `napi` 3.3.0, `cssparser` 0.35.0, `regex` 1.11.2, `regex-automata` 0.4.10, `regex-syntax` 0.8.6, `tokio` 1.47.1, `nom` 8.0.0, `uuid` 1.18.1, `base64-simd` 0.8.0, `cfb` 0.7.3, `smallvec` 1.15.1, `memchr` 2.7.5, `aho-corasick` 1.1.3 and the Rust standard library (compiler commit `29483883`) | as named | their source paths in the binary: these 13 are every crate the file names. The whole tree cannot be read: the repository has no `Cargo.lock` at the tag (it is in `.gitignore`). `Cargo.toml` there names the direct dependencies: `anyhow`, `base64-simd`, `cssparser`, `cssparser-color`, `infer`, `libavif`, `libavif-sys`, `napi`, `napi-derive`, `nom`, `num_cpus`, `regex`, `rgb`, `serde`, `serde_derive`, `serde_json`, `thiserror`, `uuid`, `mimalloc-safe` | MIT, or MIT or Apache-2.0; **`cssparser` is MPL 2.0** (unmodified, source on crates.io) | [Apache-2.0](Licenses/Apache-2.0.txt), the MIT text below |
+| Rust crates: `napi` 3.3.0, `cssparser` 0.35.0, `regex` 1.11.2, `regex-automata` 0.4.10, `regex-syntax` 0.8.6, `tokio` 1.47.1, `nom` 8.0.0, `uuid` 1.18.1, `base64-simd` 0.8.0, `cfb` 0.7.3, `smallvec` 1.15.1, `memchr` 2.7.5, `aho-corasick` 1.1.3 and the Rust standard library (compiler commit `29483883`) | as named | their source paths in the binary: these 13 are every crate the file names. The whole tree cannot be read: the repository has no `Cargo.lock` at the tag (it is in `.gitignore`). `Cargo.toml` there names the direct dependencies: `anyhow`, `base64-simd`, `cssparser`, `cssparser-color`, `infer`, `libavif`, `libavif-sys`, `napi`, `napi-derive`, `nom`, `num_cpus`, `regex`, `rgb`, `serde`, `serde_derive`, `serde_json`, `thiserror`, `uuid`, `mimalloc-safe` | MIT, or MIT or Apache-2.0; **`cssparser` is MPL 2.0** (unmodified, source on crates.io; the same version is among librsvg's published crates, `releases/lgpl-sources/librsvg-crates/cssparser-0.35.0.crate`) | [Apache-2.0](Licenses/Apache-2.0.txt), [MPL-2.0](Licenses/MPL-2.0.txt), the MIT text below |
 
 **libjxl is in the add-on.** The evidence, in the order it was looked for (2026-11-15):
 
@@ -726,14 +752,17 @@ pdf.js also ships, as data: the Liberation fonts (SIL OFL 1.1) and Foxit's stand
 
 ### Source code of the LGPL parts: the published files
 
-For Flimmer 0.9.0, **Brattoo AB** publishes these files at
+For Flimmer 0.9.0 and 0.9.1, **Brattoo AB** publishes these files at
 [flimmer.brattoo.com/releases/lgpl-sources/](https://flimmer.brattoo.com/releases/lgpl-sources/),
 beside the DMG and the zip under `https://flimmer.brattoo.com/releases/`. `SHA256SUMS` in the
-same folder has every file's SHA-256 (`shasum -a 256 -c SHA256SUMS`). For three years from
+same folder has every file's SHA-256, those in `patches/` and `librsvg-crates/` included
+(`shasum -a 256 -c SHA256SUMS`). For three years from
 the release Brattoo AB will also send the same files to anyone who asks: open an issue at
 [github.com/fltman/flimmer](https://github.com/fltman/flimmer). They were downloaded on
 2026-12-02 from the addresses named in the sections above; ffmpeg's tarball is the file the
-binaries were built from.
+binaries were built from. The folder `librsvg-crates/` joins them from Flimmer 0.9.1 on (the
+same librsvg versions are in 0.9.0, so it completes 0.9.0's sources too); its crates were
+downloaded on 2026-12-02 from static.crates.io, and its own `SHA256SUMS` covers them.
 
 | File (under `releases/lgpl-sources/`) | For |
 |---|---|
@@ -752,13 +781,14 @@ binaries were built from.
 | `vips-8.17.3.tar.xz` | libvips |
 | `glib-2.86.1.tar.xz`, `glib-2.86.1.sha256sum` | libvips |
 | `librsvg-2.61.2.tar.xz`, `librsvg-2.61.2.sha256sum` | libvips |
+| `librsvg-crates/`: 480 `.crate` files and `librsvg-crates/SHA256SUMS` | `canvas` and libvips: the Rust crates of librsvg 2.61.3 and 2.61.2 (see "librsvg's Rust crates" above) |
 | `libexif-0.6.25.tar.xz` | libvips |
 | `libheif-1.20.2.tar.gz` | libvips |
 | `proxy-libintl-0.5.tar.gz` | libvips |
 | `patches/sharp-libvips-glib-without-gregex.patch` | libvips (applied to GLib 2.86.1) |
 | `patches/sharp-libvips-libvips-cpp-soversion.patch` | libvips |
 | `patches/sharp-libvips-vips-8-heifsave-disable-hbr-support.patch` | libvips |
-| `SHA256SUMS`, `FETCHED-AT.txt` | the checksums of every file, and when they were downloaded |
+| `SHA256SUMS`, `FETCHED-AT.txt`, `SOURCES.txt` | the checksums of every file, when the files outside `librsvg-crates/` were downloaded, and a table of those files: library, version, licence, SHA-256, source address and how each was verified |
 
 ### Flagged npm licences
 

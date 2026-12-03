@@ -327,6 +327,7 @@ struct LocalAIKeysSection: View {
         return LabeledContent {
             HStack {
                 SecureField(L("localSettings.keys.field", provider.title), text: draft(provider), prompt: Text(kept?.masked ?? L("localSettings.keys.paste")))
+                    .followsAccessibilityValue(draft(provider))
                     .labelsHidden().textFieldStyle(.roundedBorder)
                     // An API key, never one of the user's saved logins.
                     .textContentType(.none)

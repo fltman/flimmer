@@ -21,7 +21,8 @@ public struct LicenseDocument: Sendable, Equatable, Identifiable {
 /// lists everything that ships and under which licence. The others exist in a build that
 /// bundles the local helper (`Tools/release.sh`, or a Debug build staged with
 /// `Tools/stage-local-server.sh`), under `Contents/Resources/licenses/`:
-/// how ffmpeg was built and from what, the GNU and Mozilla licence texts, the licence files of the
+/// how ffmpeg was built and from what, the GNU and Mozilla licence texts (the MPL 1.1, cairo's
+/// other licence, and the MPL 2.0 of the Rust crates in librsvg and the Skia add-on), the licence files of the
 /// native libraries of canvas and Skia in one document, and Node.js's licence file. The licence files of
 /// the npm packages stay beside each package (`Contents/Resources/server/node_modules`); the
 /// notices file lists them.
@@ -36,6 +37,7 @@ public enum LicenseLibrary {
         ("gpl-3.0", L("licenses.doc.gpl30"), "licenses/GPL-3.0.txt"),
         ("native", L("licenses.doc.native"), "licenses/NATIVE-LIBRARIES.txt"),
         ("mpl-1.1", L("licenses.doc.mpl11"), "licenses/MPL-1.1.txt"),
+        ("mpl-2.0", L("licenses.doc.mpl20"), "licenses/MPL-2.0.txt"),
         ("apache-2.0", "Apache License 2.0", "licenses/Apache-2.0.txt"),
         ("node", L("licenses.doc.node"), "licenses/node/LICENSE"),
     ] }

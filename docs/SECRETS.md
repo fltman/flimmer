@@ -5,8 +5,10 @@ kan läsa det, om det lämnar Macen eller servern, och hur det byts) står på E
 `docs/SECRETS.md` (repot `videoproducer`, publikt som github.com/fltman/flimmer-server). Den här
 filen pekar dit och säger vad appen själv har.
 
-Appens egna poster, alla i nyckelringen under byggets egen tjänst (`com.brattoo.flimmer`, eller
-`com.brattoo.flimmer.debug` i ett Debug-bygge) och bara genom `Keychain` i SparkKit
+Appens egna poster, alla i nyckelringen under byggets egen tjänst (`com.brattoo.flimmer` i det
+släppta bygget, `com.brattoo.flimmer.debug` i ett Debug-bygge, och varje annan kopia under sitt
+eget bundle-id, som en gästkopia eller releaserepetitionens `com.brattoo.flimmer.rehearsal`: ingen
+annan kopia läser det släppta byggets poster, `AppIdentity.keychainService`) och bara genom `Keychain` i SparkKit
 (`Support/Keychain.swift`, den enda koden som rör nyckelringen; med `-ai.noKeychain YES` i ett
 Debug-bygge rör den ingenting och håller allt i minnet):
 

@@ -88,22 +88,37 @@ public enum AppIdentity {
         bundleIdentifier == guestBundleIdentifier
     }
 
+    /// True for the bundle id of a copy of Flimmer: the release id itself, or any id that starts
+    /// with it (`com.brattoo.flimmer.debug`, `….debug.guest`, `….rehearsal`, a test pass's own
+    /// guest such as `com.brattoo.flimmer.site.debug.guest`, and `com.brattoo.flimmer-x` too).
+    public static func isFlimmerCopy(bundleIdentifier id: String?) -> Bool {
+        guard let id else { return false }
+        return id.hasPrefix(releaseBundleIdentifier)
+    }
+
     /// THE RUNNING PROGRAM'S OWN ID, for everything that must be this copy's alone (the Keychain
     /// service; the sandbox container, the settings and the offline cache follow the real id by
-    /// themselves). The real bundle id when it is one of Flimmer's three (release, debug, the
-    /// debug build's guest copy), never one put together from the flavour: a guest copy is a
-    /// debug build by flavour, and `bundleIdentifier(.debug)` would hand it the Debug build's
-    /// own id, and with it the Debug build's Keychain items. Anything else (the test runner, a
-    /// host app) gets the flavour's id.
+    /// themselves). For any copy of Flimmer (`isFlimmerCopy`) it is the copy's real bundle id,
+    /// never one put together from the flavour:
+    /// - the release build keeps `com.brattoo.flimmer`, the service its users' items are under;
+    /// - every other copy (the Debug build, the guest copy, a test pass's own guest, the release
+    ///   rehearsal's `com.brattoo.flimmer.rehearsal`) gets ITS OWN, so that no copy ever reads or
+    ///   overwrites the release build's items, nor the Debug build's. A guest copy is a debug
+    ///   build by flavour, and a rehearsal copy a release build: the id put together from the
+    ///   flavour would hand them the Debug build's or the release build's items. (Until
+    ///   2026-12-02 only the release, debug and guest ids were their own, and any other id of
+    ///   Flimmer's got its flavour's.)
+    /// Only a program that is not Flimmer at all (the test runner, a host app, no bundle id)
+    /// gets the flavour's id.
     public static func ownBundleIdentifier(main: String? = Bundle.main.bundleIdentifier, flavor: AppFlavor? = nil) -> String {
-        let own = [releaseBundleIdentifier, releaseBundleIdentifier + AppFlavor.debugSuffix, guestBundleIdentifier]
-        if let main, own.contains(main) { return main }
+        if let main, isFlimmerCopy(bundleIdentifier: main) { return main }
         return bundleIdentifier(flavor ?? AppFlavor(bundleIdentifier: main))
     }
 
     /// The Keychain service the sign-ins are stored under: this copy's own bundle id, so a
-    /// debug build never reads or overwrites the release build's items, and a guest copy
-    /// never the debug build's. With `flavor`: that flavour's (for tests of the rule).
+    /// debug build never reads or overwrites the release build's items, a guest copy never the
+    /// debug build's, and a rehearsal copy never the release build's. With `flavor`: that
+    /// flavour's (for tests of the rule).
     public static func keychainService(_ flavor: AppFlavor? = nil, main: String? = Bundle.main.bundleIdentifier) -> String {
         if let flavor { return bundleIdentifier(flavor) }
         return ownBundleIdentifier(main: main)

@@ -38,7 +38,7 @@ Nothing under the GPL or the AGPL comes with Flimmer.
 
 The full notices name every part, its version and its license, and include the license texts:
 
-- **In the app:** choose **Help › Licenses**. The window shows the notices; in a copy of Flimmer that can work on this Mac, the menu at its top, **Document**, also opens each license text: the overview, Node.js and its libraries, the GNU LGPL 2.1, the GNU GPL 3.0 (the text the LGPL 3.0 builds on), the Mozilla Public License 1.1 (cairo's other license), the image libraries' licenses (FreeType, HarfBuzz, libpng, Skia and others) and ffmpeg's source and build.
+- **In the app:** choose **Help › Licenses**. The window shows the notices; in a copy of Flimmer that can work on this Mac, the menu at its top, **Document**, also opens each license text: the overview, Node.js and its libraries, the GNU LGPL 2.1, the GNU GPL 3.0 (the text the LGPL 3.0 builds on), the Mozilla Public License 1.1 (cairo's other license), the Mozilla Public License 2.0 (of cssparser and the other Rust crates built into librsvg and Skia), the image libraries' licenses (FreeType, HarfBuzz, libpng, Skia and others) and ffmpeg's source and build.
 - **In the app bundle:** the same texts are files in `Flimmer.app/Contents/Resources/licenses`, and every npm package has its own license file beside it in `Flimmer.app/Contents/Resources/server/node_modules`.
 - **In the source code:** the file `THIRD_PARTY_NOTICES.md` and the folder `Licenses` at the top of Flimmer's repository, [github.com/fltman/flimmer](https://github.com/fltman/flimmer).
 

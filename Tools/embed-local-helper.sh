@@ -100,7 +100,8 @@ if [[ -n "$FFMPEG_DIR" ]]; then
   } > "$LICENSES/ffmpeg/BUILD.txt"
 fi
 # The GNU texts (LGPL 2.1: ffmpeg, cairo, glib…; LGPL 2.0: pango; LGPL 3.0 and the GPL 3.0 it
-# refers to: libvips), MPL 1.1 (cairo's other licence) and Apache 2.0.
+# refers to: libvips), MPL 1.1 (cairo's other licence), MPL 2.0 (the Rust crates in librsvg
+# and the Skia add-on: cssparser and others) and Apache 2.0.
 cp "$ROOT"/Licenses/*.txt "$LICENSES/"
 # The licence files of the native libraries of canvas and Skia (Licenses/native/), as they
 # are, and joined into one document for Hjälp > Licenser.
@@ -113,7 +114,7 @@ cp "$ROOT"/Licenses/native/*.txt "$LICENSES/native/"
   echo "The libraries that node-canvas ships beside its add-on, and what is built into the Skia"
   echo "add-on of @napi-rs/canvas (Contents/Resources/server/node_modules). THIRD_PARTY_NOTICES.md"
   echo "(Översikt) says which library is which file, in which version and under which licence."
-  echo "The GNU LGPL 2.0, 2.1 and 3.0, MPL 1.1 and Apache 2.0 are documents of their own."
+  echo "The GNU LGPL 2.0, 2.1 and 3.0, MPL 1.1, MPL 2.0 and Apache 2.0 are documents of their own."
   echo
   cat "$ROOT/Licenses/native/SOURCES.txt"
   for text in "$ROOT"/Licenses/native/*.txt; do

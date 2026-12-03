@@ -130,6 +130,7 @@ struct LoginView: View {
         return VStack(alignment: .leading, spacing: 6) {
             field(L("login.server")) {
                 TextField(L("login.server"), text: $session.serverURLString, prompt: Text(AppSession.defaultServer))
+                    .followsAccessibilityValue($session.serverURLString)
                     .font(.body.monospaced())
                     .autocorrectionDisabled()
                     .focused($focus, equals: .server)
@@ -151,6 +152,7 @@ struct LoginView: View {
         if mode == .invite {
             field(L("login.invite.field")) {
                 TextField(L("login.invite.field"), text: $inviteText, prompt: Text(verbatim: "\(InviteLink.scheme(for: .current))://invite?server=…&token=…"))
+                    .followsAccessibilityValue($inviteText)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .invite)
                     .onSubmit(submit)
@@ -167,6 +169,7 @@ struct LoginView: View {
         if mode == .register {
             field(L("login.name")) {
                 TextField(L("login.name"), text: $name, prompt: Text(L("login.name.prompt")))
+                    .followsAccessibilityValue($name)
                     .textContentType(.name)
                     .focused($focus, equals: .name)
                     .onSubmit { focus = .email }
@@ -176,6 +179,7 @@ struct LoginView: View {
         if mode != .reset {
             field(L("login.email")) {
                 TextField(L("login.email"), text: $email, prompt: Text(L("login.email.prompt")))
+                    .followsAccessibilityValue($email)
                     .textContentType(.username)
                     .focused($focus, equals: .email)
                     .onSubmit { if mode == .forgot { submit() } else { focus = .password } }
@@ -184,6 +188,7 @@ struct LoginView: View {
         } else {
             field(L("login.code")) {
                 TextField(L("login.code"), text: $resetCode, prompt: Text(verbatim: "…/reset-password?token=…"))
+                    .followsAccessibilityValue($resetCode)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .code)
                     .onSubmit { focus = .password }
@@ -193,6 +198,7 @@ struct LoginView: View {
         if mode != .forgot {
             field(mode == .signIn ? L("login.password") : L("login.newPassword")) {
                 SecureField(L("login.password"), text: $password)
+                    .followsAccessibilityValue($password)
                     .textContentType(mode == .signIn ? .password : .newPassword)
                     .focused($focus, equals: .password)
                     .onSubmit { if mode == .signIn { submit() } else { focus = .confirmation } }
@@ -202,6 +208,7 @@ struct LoginView: View {
         if mode == .register || mode == .reset {
             field(L("login.repeatPassword")) {
                 SecureField(L("login.repeatPassword"), text: $confirmation)
+                    .followsAccessibilityValue($confirmation)
                     .textContentType(.newPassword)
                     .focused($focus, equals: .confirmation)
                     .onSubmit(submit)

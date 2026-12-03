@@ -1,4 +1,5 @@
 import SwiftUI
+import SparkKit
 
 /// `.labelsHidden()` hides a field's title from the eye only: VoiceOver still reads it as the
 /// field's label. A field with a hidden title therefore never sets `.accessibilityLabel` as well,
@@ -27,6 +28,7 @@ struct FormTextField: View {
     var body: some View {
         LabeledContent(label) {
             TextField(label, text: $text, prompt: prompt.map { Text($0) })
+                .followsAccessibilityValue($text)
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .multilineTextAlignment(.leading)
@@ -56,6 +58,7 @@ struct FormNumberField<F: ParseableFormatStyle>: View where F.FormatOutput == St
         LabeledContent(label) {
             HStack(spacing: 6) {
                 TextField(label, value: $value, format: format)
+                    .followsAccessibilityValue()
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.trailing)
@@ -90,6 +93,7 @@ struct FormTextArea: View {
             // The field's own (hidden) title is its spoken name: the text above is for the eye.
             if let label { Text(label).font(.subheadline).foregroundStyle(.secondary).accessibilityHidden(true) }
             TextField(label ?? accessibilityName ?? "", text: $text, prompt: prompt.map { Text($0) }, axis: .vertical)
+                .followsAccessibilityValue($text)
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .lineLimit(lines)

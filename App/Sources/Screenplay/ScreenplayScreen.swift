@@ -39,7 +39,7 @@ struct ScreenplayScreen: View {
             if let id { LastOpenedScript().remember(id, projectId: session.project.id) }
         }
         .alert(L("screenplay.new"), isPresented: $showNew) {
-            TextField(L("common.name"), text: $newName)
+            TextField(L("common.name"), text: $newName).followsAccessibilityValue($newName)
             // action: script.nyttManus
             Button(L("common.create")) { Task { await create() } }
                 .accessibilityIdentifier("screenplay.new.create")
@@ -47,7 +47,7 @@ struct ScreenplayScreen: View {
             Button(L("common.cancel"), role: .cancel) {}
         }
         .alert(L("screenplay.rename.title"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField(L("common.name"), text: $renameText)
+            TextField(L("common.name"), text: $renameText).followsAccessibilityValue($renameText)
             // action: script.bytNamnPaManus
             Button(L("screenplay.rename.confirm")) { if let script = renaming { Task { await rename(script) } } }
             // action: chrome.stangUtanAndring

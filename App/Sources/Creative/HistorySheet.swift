@@ -34,7 +34,7 @@ private struct SnapshotsPane: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField(L("historySheet.snapshot.name"), text: $newName).textFieldStyle(.roundedBorder).onSubmit { Task { await create() } }
+                TextField(L("historySheet.snapshot.name"), text: $newName).followsAccessibilityValue($newName).textFieldStyle(.roundedBorder).onSubmit { Task { await create() } }
                 // action: sheets.sparaSnapshot
                 Button(L("historySheet.snapshot.save"), systemImage: "camera.on.rectangle") { Task { await create() } }
                     .disabled(!session.canEdit || busy)
@@ -153,7 +153,7 @@ private struct CanvasVersionsPane: View {
             if let sceneId {
                 HStack {
                     Text(L("storyClock.scene", session.store.sceneName(sceneId))).foregroundStyle(.secondary)
-                    TextField(L("historySheet.version.name"), text: $newName).textFieldStyle(.roundedBorder).onSubmit { Task { await save(sceneId) } }
+                    TextField(L("historySheet.version.name"), text: $newName).followsAccessibilityValue($newName).textFieldStyle(.roundedBorder).onSubmit { Task { await save(sceneId) } }
                     // action: sheets.sparaCanvasversion
                     Button(L("historySheet.version.save"), systemImage: "square.and.arrow.down") { Task { await save(sceneId) } }
                         .disabled(!session.canEdit)

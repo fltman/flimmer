@@ -109,6 +109,7 @@ struct WorkspaceAssetsView: View {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             // action: sheets.tillgangarSokFiltreraFler
             TextField(L("assets.search"), text: $query.text)
+                .followsAccessibilityValue($query.text)
                 .textFieldStyle(.plain)
                 .disabled(showTrash)
                 .accessibilityIdentifier("assets.search")

@@ -632,6 +632,7 @@ struct TimelineScreen: View {
                 if renamingTrack == track.id {
                     // action: timeline.sparhuvudetNamnfaltet
                     TextField(L("common.name"), text: $trackNameDraft)
+                        .followsAccessibilityValue($trackNameDraft)
                         .textFieldStyle(.roundedBorder)
                         .font(.caption)
                         .focused($renameFocused)

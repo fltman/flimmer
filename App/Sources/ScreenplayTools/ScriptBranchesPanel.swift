@@ -90,7 +90,7 @@ private struct BranchesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField(L("scriptBranches.newName"), text: $newName, prompt: Text(L("scriptBranches.newName"))).labelsHidden()
+                TextField(L("scriptBranches.newName"), text: $newName, prompt: Text(L("scriptBranches.newName"))).followsAccessibilityValue($newName).labelsHidden()
                     .textFieldStyle(.roundedBorder).onSubmit { Task { await create() } }
                 // action: script.nyGren
                 Button(L("scriptBranches.new")) { Task { await create() } }
@@ -554,7 +554,7 @@ private struct RevisionsView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    TextField(L("scriptBranches.revision.label.field"), text: $label, prompt: Text(L("scriptBranches.revision.label.prompt"))).labelsHidden()
+                    TextField(L("scriptBranches.revision.label.field"), text: $label, prompt: Text(L("scriptBranches.revision.label.prompt"))).followsAccessibilityValue($label).labelsHidden()
                         .textFieldStyle(.roundedBorder).onSubmit { Task { await create() } }
                     // action: script.nyRevisionFarg
                     Button(L("scriptBranches.revision.new")) { Task { await create() } }

@@ -8,7 +8,7 @@ The project list on the left of the window, its account menu and the toolbar are
 
 **Home** at the top of the project list shows the start page. It greets you and shows the workspace at a glance:
 
-![The project browser: the project list on the left, and the start page with its greeting Good morning, Maja, New Project and From Template, the note that generating needs an API key, the four tiles, the Blood on the Linen card and the recent activity](../screens/start-page.webp)
+![The project browser: the project list on the left, and the start page with its greeting Good evening, Maja, New Project and From Template, the note that generating needs an API key, the four tiles, the Blood on the Linen card and the recent activity](../screens/start-page.webp)
 
 - tiles with the number of **Projects**, **Assets**, **Generations** and generations in the **Last 7 Days**;
 - **Recent Projects**: up to nine project cards, the ones you opened most recently on this Mac first. Each card shows a picture, the name, your role (**Owner**, **Editor** or **Viewer**: Owner, Editor, Viewer), the description and when it was last changed. Right-click for **Open** and **Rename…**;

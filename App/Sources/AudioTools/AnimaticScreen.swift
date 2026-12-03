@@ -309,6 +309,7 @@ private struct AnimaticEditor: View {
                     // The column form shows the titles beside the fields; VoiceOver gets them from here.
                     // action: sheets.animaticBytNamn
                     TextField(L("common.name"), text: Binding(get: { draft.state.name }, set: { draft.rename($0) }))
+                        .followsAccessibilityValue(Binding(get: { draft.state.name }, set: { draft.rename($0) }))
                         .textFieldStyle(.roundedBorder)
                         .accessibilityLabel(L("common.name"))
                         .accessibilityIdentifier("animatic.name")
@@ -647,6 +648,7 @@ private struct EntryRow: View {
             // action: sheets.animaticLangd
             TextField(L("animatic.entry.duration.spoken", shotName), value: Binding(get: { entry.duration }, set: { entry.duration = max(0.1, $0) }),
                       format: .number.precision(.fractionLength(1)))
+                .followsAccessibilityValue()
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 56).multilineTextAlignment(.trailing)

@@ -445,14 +445,15 @@ private struct BreakdownElementEditRow: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    TextField(L("common.name"), text: $element.name, prompt: Text(L("common.name"))).font(.headline)
+                    TextField(L("common.name"), text: $element.name, prompt: Text(L("common.name"))).followsAccessibilityValue($element.name).font(.headline)
                     if showsTimeOfDay {
                         TextField(L("breakdown.field.time"), text: Binding(get: { element.timeOfDay ?? "" }, set: { element.timeOfDay = $0 }),
-                                  prompt: Text(L("breakdown.field.time.prompt"))).frame(width: 110)
+                                  prompt: Text(L("breakdown.field.time.prompt"))).followsAccessibilityValue(Binding(get: { element.timeOfDay ?? "" }, set: { element.timeOfDay = $0 })).frame(width: 110)
                     }
                 }
-                TextField(L("breakdown.field.description"), text: $element.description, prompt: Text(L("breakdown.field.description")), axis: .vertical).lineLimit(1...4)
+                TextField(L("breakdown.field.description"), text: $element.description, prompt: Text(L("breakdown.field.description")), axis: .vertical).followsAccessibilityValue($element.description).lineLimit(1...4)
                 TextField(L("breakdown.field.scenes"), text: $scenes, prompt: Text(L("breakdown.field.scenes.prompt")))
+                    .followsAccessibilityValue($scenes)
                     .onChange(of: scenes) { element.sceneAppearances = ScriptBreakdown.Element.parseScenes(scenes) }
             }
             .textFieldStyle(.roundedBorder)
@@ -483,14 +484,15 @@ private struct BreakdownSceneEditRow: View {
         HStack(alignment: .top) {
             Text("\(number).").font(.headline).frame(width: 26, alignment: .trailing)
             VStack(alignment: .leading, spacing: 4) {
-                TextField(L("breakdown.field.heading"), text: $scene.heading, prompt: Text(L("breakdown.field.heading.prompt"))).font(.headline)
-                TextField(L("breakdown.field.description"), text: $scene.description, prompt: Text(L("breakdown.field.description")), axis: .vertical).lineLimit(1...4)
+                TextField(L("breakdown.field.heading"), text: $scene.heading, prompt: Text(L("breakdown.field.heading.prompt"))).followsAccessibilityValue($scene.heading).font(.headline)
+                TextField(L("breakdown.field.description"), text: $scene.description, prompt: Text(L("breakdown.field.description")), axis: .vertical).followsAccessibilityValue($scene.description).lineLimit(1...4)
                 HStack {
-                    TextField(L("breakdown.field.location"), text: $scene.locationName, prompt: Text(L("breakdown.field.location")))
+                    TextField(L("breakdown.field.location"), text: $scene.locationName, prompt: Text(L("breakdown.field.location"))).followsAccessibilityValue($scene.locationName)
                     TextField(L("breakdown.field.time"), text: Binding(get: { scene.timeOfDay ?? "" }, set: { scene.timeOfDay = $0.isEmpty ? nil : $0 }),
-                              prompt: Text(L("breakdown.field.time.prompt"))).frame(width: 110)
+                              prompt: Text(L("breakdown.field.time.prompt"))).followsAccessibilityValue(Binding(get: { scene.timeOfDay ?? "" }, set: { scene.timeOfDay = $0.isEmpty ? nil : $0 })).frame(width: 110)
                 }
                 TextField(L("breakdown.field.cast"), text: $people, prompt: Text(L("breakdown.field.cast.prompt")))
+                    .followsAccessibilityValue($people)
                     .onChange(of: people) {
                         scene.charactersPresent = people.split(separator: ",")
                             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

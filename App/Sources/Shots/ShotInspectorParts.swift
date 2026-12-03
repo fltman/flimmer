@@ -120,6 +120,7 @@ struct ShotClipsSection: View {
                 guard abs(value - segment.duration) > 0.001, value > 0 else { return }
                 Task { await session.store.updateClip(clip.id, ClipPatch(duration: (value * 100).rounded() / 100)) }
             }), format: .number.precision(.fractionLength(0...2)))
+                .followsAccessibilityValue()
                 .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 54)
                 .labelsHidden()   // in the inspector's form the label would stand above the field; hidden, it is the spoken name
             Text("s").foregroundStyle(.secondary)

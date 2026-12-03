@@ -234,6 +234,7 @@ struct ScriptChatPanel: View {
                     .help(L("scriptChat.attach.help"))
                 TextField(L("scriptChat.message.spoken"), text: Binding(get: { model.draft }, set: { model.draft = $0 }),
                           prompt: Text(L("scriptChat.message.prompt")), axis: .vertical)
+                    .followsAccessibilityValue(Binding(get: { model.draft }, set: { model.draft = $0 }))
                     .labelsHidden()
                     .lineLimit(1...6)
                     .textFieldStyle(.plain)

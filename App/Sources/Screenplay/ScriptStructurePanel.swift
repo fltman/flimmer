@@ -180,14 +180,14 @@ private struct NewStructureTemplateSheet: View {
     var body: some View {
         Form {
             Section {
-                TextField(L("common.name"), text: $name)
-                TextField(L("scriptStructure.newTemplate.author"), text: $author, prompt: Text(L("scriptStructure.newTemplate.authorPrompt")))
+                TextField(L("common.name"), text: $name).followsAccessibilityValue($name)
+                TextField(L("scriptStructure.newTemplate.author"), text: $author, prompt: Text(L("scriptStructure.newTemplate.authorPrompt"))).followsAccessibilityValue($author)
             }
             Section(L("scriptStructure.newTemplate.steps")) {
                 ForEach($steps) { $step in
                     VStack(alignment: .leading) {
                         HStack {
-                            TextField(L("scriptStructure.newTemplate.step"), text: $step.label, prompt: Text(L("scriptStructure.newTemplate.stepPrompt")))
+                            TextField(L("scriptStructure.newTemplate.step"), text: $step.label, prompt: Text(L("scriptStructure.newTemplate.stepPrompt"))).followsAccessibilityValue($step.label)
                             // action: script.nyEgenMall
                             Stepper((Double(step.percentage) / 100).formatted(.percent.locale(Localization.locale)), value: $step.percentage, in: 0...100, step: 5).fixedSize()
                             // action: script.nyEgenMall
@@ -195,6 +195,7 @@ private struct NewStructureTemplateSheet: View {
                                 .labelStyle(.iconOnlyHitTarget).buttonStyle(.borderless)
                         }
                         TextField(L("scriptStructure.newTemplate.description"), text: $step.description, prompt: Text(L("scriptStructure.newTemplate.descriptionPrompt")))
+                            .followsAccessibilityValue($step.description)
                             .font(.callout)
                     }
                 }

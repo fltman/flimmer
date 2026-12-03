@@ -35,6 +35,7 @@ struct CommandPaletteView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "command").foregroundStyle(.secondary)
                     TextField(L("palette.search"), text: $query)
+                        .followsAccessibilityValue($query)
                         .textFieldStyle(.plain)
                         .font(.title3)
                         .focused($focused)

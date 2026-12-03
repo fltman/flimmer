@@ -15,7 +15,7 @@ import Testing
         #expect(ids(["\(base)/THIRD_PARTY_NOTICES.md"]) == ["notices"])
         // A release bundle.
         let all = Set(LicenseLibrary.catalogue.map { "\(base)/\($0.path)" })
-        #expect(ids(all) == ["notices", "ffmpeg-build", "lgpl-2.1", "lgpl-2.0", "lgpl-3.0", "gpl-3.0", "native", "mpl-1.1", "apache-2.0", "node"])
+        #expect(ids(all) == ["notices", "ffmpeg-build", "lgpl-2.1", "lgpl-2.0", "lgpl-3.0", "gpl-3.0", "native", "mpl-1.1", "mpl-2.0", "apache-2.0", "node"])
         #expect(LicenseLibrary.documents(in: nil).isEmpty)
         // Swedish titles, one per document, none empty.
         let titles = LicenseLibrary.catalogue.map(\.title)
@@ -53,6 +53,16 @@ import Testing
             let text = try String(contentsOf: root.appendingPathComponent("Licenses/\(name)"), encoding: .utf8)
             #expect(text.contains("GNU") && text.count > 5_000, "Licenses/\(name)")
         }
+        // The MPL 2.0 of the Rust crates in librsvg and the Skia add-on (cssparser and others), whole
+        // and unchanged as the crates ship it, and named where the notices speak of those crates.
+        let mpl = try String(contentsOf: root.appendingPathComponent("Licenses/MPL-2.0.txt"), encoding: .utf8)
+        #expect(mpl.hasPrefix("Mozilla Public License Version 2.0\n"), "Licenses/MPL-2.0.txt")
+        for part in ["1. Definitions", "10. Versions of the License", "Exhibit A - Source Code Form License Notice",
+                     "Exhibit B - \"Incompatible With Secondary Licenses\" Notice"] {
+            #expect(mpl.contains(part), "Licenses/MPL-2.0.txt has \(part)")
+        }
+        #expect(mpl.count > 16_000 && mpl.components(separatedBy: "\n").count == 374, "the whole text (373 lines)")
+        #expect(notices.contains("[Licenses/MPL-2.0.txt](Licenses/MPL-2.0.txt)"), "the notices point to the MPL 2.0 text")
         let project = try String(contentsOf: root.appendingPathComponent("project.yml"), encoding: .utf8)
         #expect(project.contains("- path: THIRD_PARTY_NOTICES.md"), "the notices are a bundle resource")
     }

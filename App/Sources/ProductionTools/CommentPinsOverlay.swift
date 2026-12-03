@@ -334,6 +334,7 @@ private struct NewCommentPinView: View {
             // action: sheets.nyNalkommentar
             TextField(L("commentPins.placeholder"), text: Binding(
                 get: { model.drafts?[.newPin] ?? "" }, set: { model.drafts?[.newPin] = $0 }), axis: .vertical)
+                .followsAccessibilityValue(Binding(get: { model.drafts?[.newPin] ?? "" }, set: { model.drafts?[.newPin] = $0 }))
                 .lineLimit(2...6)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { send() }
@@ -399,6 +400,7 @@ private struct CommentPinThreadsView: View {
                             // action: sheets.svara
                             TextField(L("commentPins.replyPlaceholder"), text: Binding(get: { model.drafts?[.reply(commentId: pin.id)] ?? "" },
                                                                                       set: { model.drafts?[.reply(commentId: pin.id)] = $0 }))
+                                .followsAccessibilityValue(Binding(get: { model.drafts?[.reply(commentId: pin.id)] ?? "" }, set: { model.drafts?[.reply(commentId: pin.id)] = $0 }))
                                 .textFieldStyle(.roundedBorder)
                                 .onSubmit { reply(pin) }
                             if model.drafts?.isSending(.reply(commentId: pin.id)) == true {

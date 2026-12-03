@@ -30,7 +30,7 @@ struct PromptHistoryPanel: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 // action: sheets.panelenSokSorteraUppdateraFler
-                TextField(L("promptHistory.search"), text: $query.text).textFieldStyle(.roundedBorder)
+                TextField(L("promptHistory.search"), text: $query.text).followsAccessibilityValue($query.text).textFieldStyle(.roundedBorder)
                     .accessibilityLabel(L("promptHistory.search"))
                     .accessibilityIdentifier("promptHistoryPanel.search")
                 // action: sheets.panelenSokSorteraUppdateraFler

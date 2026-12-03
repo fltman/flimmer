@@ -23,7 +23,7 @@ struct ScriptVersionsPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField(L("scriptVersions.label.spoken"), text: $label, prompt: Text(L("scriptVersions.label.placeholder"))).labelsHidden()
+                TextField(L("scriptVersions.label.spoken"), text: $label, prompt: Text(L("scriptVersions.label.placeholder"))).followsAccessibilityValue($label).labelsHidden()
                     .textFieldStyle(.roundedBorder).onSubmit { Task { await save() } }
                 // action: script.sparaVersion
                 Button(L("scriptVersions.save")) { Task { await save() } }.disabled(!session.canEdit || work.isWorking("save"))

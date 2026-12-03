@@ -93,6 +93,7 @@ struct CanvasNavigationBar: View {
             if showFilter {
                 // action: chrome.visaEllerDolj
                 TextField(L("canvas.filter.search"), text: $canvas.searchQuery)
+                    .followsAccessibilityValue($canvas.searchQuery)
                     .textFieldStyle(.plain)
                     .frame(width: 150)
                     .focused($searchFocused)

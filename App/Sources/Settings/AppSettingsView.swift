@@ -128,6 +128,7 @@ private struct AccountSettingsPane: View {
                     LabeledContent(L("common.name")) {
                         HStack {
                             TextField(L("common.name"), text: Binding(get: { drafts.accountName.value }, set: { drafts.accountName.value = $0 }))
+                                .followsAccessibilityValue(Binding(get: { drafts.accountName.value }, set: { drafts.accountName.value = $0 }))
                                 .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                                 .frame(maxWidth: 220)
@@ -231,17 +232,23 @@ private struct ChangePasswordSheet: View {
     var body: some View {
         Form {
             LabeledContent(L("settings.password.current")) {
-                SecureField(L("settings.password.current.spoken"), text: $current).labelsHidden().textFieldStyle(.roundedBorder)
+                SecureField(L("settings.password.current.spoken"), text: $current)
+                    .followsAccessibilityValue($current)
+                    .labelsHidden().textFieldStyle(.roundedBorder)
                     .textContentType(.password)
                     .accessibilityIdentifier("password.current")
             }
             LabeledContent(L("settings.password.new")) {
-                SecureField(L("login.newPassword"), text: $new).labelsHidden().textFieldStyle(.roundedBorder)
+                SecureField(L("login.newPassword"), text: $new)
+                    .followsAccessibilityValue($new)
+                    .labelsHidden().textFieldStyle(.roundedBorder)
                     .textContentType(.newPassword)
                     .accessibilityIdentifier("password.new")
             }
             LabeledContent(L("settings.password.repeat")) {
-                SecureField(L("settings.password.repeat.spoken"), text: $confirmation).labelsHidden().textFieldStyle(.roundedBorder)
+                SecureField(L("settings.password.repeat.spoken"), text: $confirmation)
+                    .followsAccessibilityValue($confirmation)
+                    .labelsHidden().textFieldStyle(.roundedBorder)
                     .textContentType(.newPassword)
                     .accessibilityIdentifier("password.confirmation")
             }
@@ -281,6 +288,7 @@ private struct ServerSettingsPane: View {
                 } else {
                     LabeledContent(L("login.server")) {
                         TextField(L("login.server"), text: $session.serverURLString, prompt: Text(AppSession.defaultServer))
+                            .followsAccessibilityValue($session.serverURLString)
                             .labelsHidden().textFieldStyle(.roundedBorder).font(.body.monospaced())
                             .autocorrectionDisabled()
                     }

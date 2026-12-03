@@ -50,21 +50,75 @@ release_make_dmg() {
   [[ -s "$dmg" ]] || { print -u2 -- "diskutil image create gav ingen $dmg"; return 1; }
 }
 
+# release_previous_items <appcast>: prints the <item>…</item> blocks of an appcast that is
+# already published, verbatim (line for line, indentation and all), for release_write_appcast to
+# put after the new item. Sparkle reads every item and offers the newest one it may install, so
+# the earlier releases stay in the feed exactly as they were published (each signature is of its
+# zip, not of the feed). Refuses a file that is not well-formed XML, that has no item, or whose
+# items do not each stand on lines of their own (`<item>` alone on a line, `</item>` alone on a
+# line), as release_write_appcast writes them: then nothing could be copied without parsing.
+release_previous_items() {
+  local file=$1 items count
+  [[ -f "$file" && -r "$file" ]] || { print -u2 -- "Det tidigare flödet finns inte eller går inte att läsa: $file"; return 2; }
+  xmllint --noout "$file" 2>/dev/null || { print -u2 -- "Det tidigare flödet är ingen välformad XML: $file"; return 2; }
+  count=$(xmllint --xpath 'count(/rss/channel/item)' "$file" 2>/dev/null)
+  [[ "$count" == <-> ]] && (( count > 0 )) || { print -u2 -- "Det tidigare flödet har ingen <item> under /rss/channel: $file"; return 2; }
+  items=$(awk '/^[[:space:]]*<item>[[:space:]]*$/ { on = 1 } on { print } /^[[:space:]]*<\/item>[[:space:]]*$/ { on = 0 }' "$file")
+  if [[ "$(grep -c '^[[:space:]]*<item>[[:space:]]*$' <<< "$items")" != "$count" \
+      || "$(grep -c '^[[:space:]]*</item>[[:space:]]*$' <<< "$items")" != "$count" \
+      || "$(grep -c '<item[[:space:]>]' "$file")" != "$count" ]]; then
+    print -u2 -- "Det tidigare flödets $count <item> står inte på egna rader (<item> och </item> ensamma på var sin rad), så de kan inte kopieras ordagrant: $file"
+    return 2
+  fi
+  print -r -- "$items"
+}
+
+# release_check_previous <appcast> <version> <build>: the earlier feed can be carried
+# (release_previous_items), and every item in it is an earlier release: neither its version nor
+# its build number is the new one's, and a whole-number build is lower than a whole-number new
+# build (Sparkle compares build numbers; an item with a higher one would be offered instead).
+release_check_previous() {
+  local file=$1 version=$2 build=$3 count i v b
+  release_previous_items "$file" >/dev/null || return 2
+  count=$(xmllint --xpath 'count(/rss/channel/item)' "$file" 2>/dev/null)
+  for (( i = 1; i <= count; i++ )); do
+    v=$(xmllint --xpath "string(/rss/channel/item[$i]/*[local-name()='shortVersionString'])" "$file" 2>/dev/null)
+    b=$(xmllint --xpath "string(/rss/channel/item[$i]/*[local-name()='version'])" "$file" 2>/dev/null)
+    [[ -n "$b" ]] || { print -u2 -- "Det tidigare flödets item $i har inget sparkle:version (byggnummer): $file"; return 2; }
+    if [[ "$v" == "$version" || "$b" == "$build" ]]; then
+      print -u2 -- "Det tidigare flödet har redan version $v ($b), samma som den nya $version ($build): ange flödet som är publicerat FÖRE den här releasen."
+      return 2
+    fi
+    if [[ "$b" == <-> && "$build" == <-> ]] && (( b > build )); then
+      print -u2 -- "Det tidigare flödet har byggnummer $b ($v), högre än den nya releasens $build: Sparkle skulle erbjuda det i stället."
+      return 2
+    fi
+  done
+}
+
 # release_write_appcast <file> <version> <build> <minimum system> <zip url> <zip length>
 #                       <EdDSA signature, or ""> <comment line, or ""> <title suffix, or "">
 #                       [<release notes address without .en.html/.sv.html, or "">]
-# Sparkle's feed with one item. The channel's <link> is the site (in RSS it is the channel's
-# web page, not the feed's own address). With release notes, the item links the English page
-# and, for a Mac that prefers Swedish, the Swedish one (xml:lang="sv"), as Glimmer and Jämmer
-# do. Checked with xmllint.
+#                       [<the appcast published before this release, or "">]
+# Sparkle's feed with the new item first. The channel's <link> is the site (in RSS it is the
+# channel's web page, not the feed's own address). With release notes, the item links the English
+# page and, for a Mac that prefers Swedish, the Swedish one (xml:lang="sv"), as Glimmer and
+# Jämmer do. With an earlier appcast, its items follow the new one verbatim
+# (release_previous_items), after release_check_previous has said they are all older; Jämmer's
+# appcast keeps its earlier releases the same way. Checked with xmllint, and the item count.
 release_write_appcast() {
   local file=$1 version=$2 build=$3 min_system=$4 zip_url=$5 zip_length=$6 signature=$7 note=$8 title_suffix=$9
-  local notes=${10:-}
-  local signature_attr="" notes_links=""
+  local notes=${10:-} previous=${11:-}
+  local signature_attr="" notes_links="" previous_block="" previous_count=0 written
   [[ -n "$signature" ]] && signature_attr=" sparkle:edSignature=\"$signature\""
   [[ -n "$notes" ]] && notes_links="
       <sparkle:releaseNotesLink>$notes.en.html</sparkle:releaseNotesLink>
       <sparkle:releaseNotesLink xml:lang=\"sv\">$notes.sv.html</sparkle:releaseNotesLink>"
+  if [[ -n "$previous" ]]; then
+    release_check_previous "$previous" "$version" "$build" || return 2
+    previous_block=$'\n'"$(release_previous_items "$previous")" || return 2
+    previous_count=$(xmllint --xpath 'count(/rss/channel/item)' "$previous" 2>/dev/null)
+  fi
   cat > "$file" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 $note
@@ -80,11 +134,14 @@ $note
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$min_system</sparkle:minimumSystemVersion>$notes_links
       <enclosure url="$zip_url" length="$zip_length" type="application/octet-stream"$signature_attr/>
-    </item>
+    </item>$previous_block
   </channel>
 </rss>
 EOF
-  xmllint --noout "$file"
+  xmllint --noout "$file" || return 1
+  written=$(xmllint --xpath 'count(/rss/channel/item)' "$file" 2>/dev/null)
+  [[ "$written" == $(( previous_count + 1 )) ]] \
+    || { print -u2 -- "Flödet $file har $written <item>, väntade $(( previous_count + 1 ))."; return 1; }
 }
 
 # rehearsal_check_feed_url <url>: http or https, a host, a path of plain characters (nothing

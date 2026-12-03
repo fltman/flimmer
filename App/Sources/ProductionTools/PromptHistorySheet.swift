@@ -106,6 +106,7 @@ struct PromptHistorySheet: View {
     private var searchField: some View {
         // action: sheets.prompthistorikSokFiltreraVisaFler
         TextField(L("promptHistory.search"), text: $query.text, prompt: Text(L("promptHistory.search")))
+            .followsAccessibilityValue($query.text)
             .textFieldStyle(.roundedBorder).frame(minWidth: 140, idealWidth: 220)
             .accessibilityIdentifier("promptHistory.search")
     }

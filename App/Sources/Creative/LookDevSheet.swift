@@ -402,6 +402,7 @@ private struct PalettesPane: View {
                 LabeledContent(L("lookDev.palette.imageAddress")) {
                     HStack {
                         TextField(L("lookDev.palette.imageAddress"), text: $imageURL, prompt: Text(L("lookDev.palette.imageAddress.prompt")))
+                            .followsAccessibilityValue($imageURL)
                             .labelsHidden().textFieldStyle(.roundedBorder).frame(maxWidth: 320)
                             .onSubmit { Task { await extract(from: imageURL) } }
                             .accessibilityIdentifier("palette.url")
@@ -427,6 +428,7 @@ private struct PalettesPane: View {
                 LabeledContent(L("lookDev.palette.mood")) {
                     HStack {
                         TextField(L("lookDev.palette.mood"), text: $mood, prompt: Text(L("lookDev.palette.mood.prompt")))
+                            .followsAccessibilityValue($mood)
                             .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .frame(maxWidth: 320)

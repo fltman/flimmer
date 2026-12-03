@@ -193,7 +193,7 @@ struct ScriptToAnimaticSheet: View {
                                     // action: sheets.franManusTillAnimaticSkapa
                                     Toggle(L("scriptToAnimatic.scene.include", scene.name), isOn: $scene.isIncluded).labelsHidden()
                                     // action: sheets.franManusTillAnimaticSkapa
-                                    TextField(L("scriptToAnimatic.scene.name"), text: $scene.name).textFieldStyle(.plain).font(.headline)
+                                    TextField(L("scriptToAnimatic.scene.name"), text: $scene.name).followsAccessibilityValue($scene.name).textFieldStyle(.plain).font(.headline)
                                         .disabled(!scene.isIncluded)
                                     Spacer()
                                     Text(L("count.shots.app", count: scene.includedShots.count)).font(.caption).foregroundStyle(.secondary)
@@ -254,10 +254,10 @@ struct ScriptToAnimaticSheet: View {
                     .accessibilityLabel(shot.kind == .dialogue ? L("scriptToAnimatic.shot.line") : L("scriptToAnimatic.shot.action"))
                     .help(shot.kind == .dialogue ? L("scriptToAnimatic.shot.line") : L("scriptToAnimatic.shot.action.help"))
                 if shot.kind == .dialogue {
-                    TextField(L("scriptToAnimatic.shot.speaker"), text: $shot.speaker).textFieldStyle(.plain).fontWeight(.semibold).frame(width: 130)
-                    TextField(L("scriptToAnimatic.shot.line"), text: $shot.line, axis: .vertical).textFieldStyle(.plain).lineLimit(1...4)
+                    TextField(L("scriptToAnimatic.shot.speaker"), text: $shot.speaker).followsAccessibilityValue($shot.speaker).textFieldStyle(.plain).fontWeight(.semibold).frame(width: 130)
+                    TextField(L("scriptToAnimatic.shot.line"), text: $shot.line, axis: .vertical).followsAccessibilityValue($shot.line).textFieldStyle(.plain).lineLimit(1...4)
                 } else {
-                    TextField(L("scriptToAnimatic.shot.action"), text: $shot.description, axis: .vertical).textFieldStyle(.plain).lineLimit(1...4)
+                    TextField(L("scriptToAnimatic.shot.action"), text: $shot.description, axis: .vertical).followsAccessibilityValue($shot.description).textFieldStyle(.plain).lineLimit(1...4)
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 4)

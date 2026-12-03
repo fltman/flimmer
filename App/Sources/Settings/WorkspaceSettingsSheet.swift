@@ -303,6 +303,7 @@ private struct TextModelPicker: View {
         if showsField {
             LabeledContent(idTitle) {
                 TextField(idTitle, text: $id, prompt: Text(L("wsSettings.models.idPrompt")))
+                    .followsAccessibilityValue($id)
                     .visibleField().font(.body.monospaced()).autocorrectionDisabled()
                     .frame(maxWidth: 300)
             }
@@ -343,7 +344,7 @@ private struct GeneralPane: View {
             Section(L("common.workspace")) {
                 LabeledContent(L("common.name")) {
                     // action: sheets.arbetsytansNamn
-                    TextField(L("common.name"), text: $drafts.general.value.name).visibleField().frame(maxWidth: 300)
+                    TextField(L("common.name"), text: $drafts.general.value.name).followsAccessibilityValue($drafts.general.value.name).visibleField().frame(maxWidth: 300)
                 }
             }
             // Every share link of the workspace at once, for its owner and administrators.
@@ -647,6 +648,7 @@ private struct KeysPane: View {
                                 SecureField(masked == nil ? L("wsSettings.keys.new", provider.title) : L("wsSettings.keys.replace", provider.title),
                                             text: Binding(get: { drafts.keys[provider] ?? "" }, set: { drafts.keys[provider] = $0.isEmpty ? nil : $0 }),
                                             prompt: Text(masked == nil ? L("wsSettings.keys.paste") : L("wsSettings.keys.paste.replace")))
+                                    .followsAccessibilityValue(Binding(get: { drafts.keys[provider] ?? "" }, set: { drafts.keys[provider] = $0.isEmpty ? nil : $0 }))
                                     .visibleField()
                                     .frame(maxWidth: 380)
                                     .onSubmit { Task { await save(provider) } }
@@ -758,6 +760,7 @@ private struct ModelsPane: View {
                 .sparkSegmented().fixedSize()
                 // action: chrome.visaEllerDolj
                 TextField(L("wsSettings.models.search"), text: $search, prompt: Text(L("wsSettings.models.search")))
+                    .followsAccessibilityValue($search)
                     .visibleField().frame(maxWidth: 220)
                     .accessibilityLabel(L("wsSettings.models.search"))
                 // action: chrome.visaEllerDolj
@@ -870,6 +873,7 @@ private struct MembersPane: View {
             Section {
                 if (settings.members ?? []).count > 5 {
                     TextField(L("members.search"), text: $memberSearch, prompt: Text(L("members.search.prompt")))
+                        .followsAccessibilityValue($memberSearch)
                         .visibleField()
                         .accessibilityLabel(L("members.search"))
                         .accessibilityIdentifier("settings.members.search")
@@ -914,6 +918,7 @@ private struct MembersPane: View {
                     HStack {
                         // action: sheets.laggTillMedlem
                         TextField(L("login.email"), text: $drafts.memberEmail, prompt: Text(L("members.email.prompt")))
+                            .followsAccessibilityValue($drafts.memberEmail)
                             .visibleField().onSubmit { Task { await add() } }
                             .help(L("members.email.help"))
                             .accessibilityLabel(L("members.email.spoken"))
@@ -1098,6 +1103,7 @@ private struct InviteCreateSheet: View {
                     .accessibilityIdentifier("inviteCreate.lock")
                 if locksEmail {
                     TextField(L("login.email"), text: $email, prompt: Text(L("login.email.prompt")))
+                        .followsAccessibilityValue($email)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityLabel(L("invite.create.lock"))
                         .accessibilityIdentifier("inviteCreate.email")
@@ -1217,18 +1223,22 @@ private struct CustomModelsPane: View {
                 Section(L("common.add")) {
                     LabeledContent(L("common.name")) {
                         // action: sheets.laggTillEgenModellMed
-                        TextField(L("common.name"), text: $drafts.custom.name, prompt: Text(L("wsSettings.custom.name.prompt"))).visibleField()
+                        TextField(L("common.name"), text: $drafts.custom.name, prompt: Text(L("wsSettings.custom.name.prompt"))).followsAccessibilityValue($drafts.custom.name).visibleField()
                     }
                     LabeledContent(L("wsSettings.custom.modelId")) {
                         TextField(L("wsSettings.custom.modelId"), text: $drafts.custom.modelId, prompt: Text(L("wsSettings.custom.modelId.prompt")))
+                            .followsAccessibilityValue($drafts.custom.modelId)
                             .visibleField().font(.body.monospaced()).autocorrectionDisabled()
                     }
                     LabeledContent(L("wsSettings.custom.baseURL")) {
                         TextField(L("wsSettings.custom.baseURL"), text: $drafts.custom.baseUrl, prompt: Text(verbatim: "https://api.example.com/v1"))
+                            .followsAccessibilityValue($drafts.custom.baseUrl)
                             .visibleField().font(.body.monospaced()).autocorrectionDisabled()
                     }
                     LabeledContent(L("wsSettings.custom.apiKey")) {
-                        SecureField(L("wsSettings.custom.apiKey"), text: $drafts.custom.apiKey).visibleField()
+                        SecureField(L("wsSettings.custom.apiKey"), text: $drafts.custom.apiKey)
+                            .followsAccessibilityValue($drafts.custom.apiKey)
+                            .visibleField()
                     }
                     HStack {
                         Spacer()
@@ -1315,6 +1325,7 @@ struct ProjectMembersSheet: View {
                     HStack {
                         // action: sheets.laggTillProjektmedlem
                         TextField(L("members.email.spoken"), text: $email, prompt: Text(L("members.email.prompt")))
+                            .followsAccessibilityValue($email)
                             .labelsHidden().textFieldStyle(.roundedBorder).onSubmit { Task { await add() } }
                             .help(L("members.email.help"))
                             .accessibilityIdentifier("projectMembers.email")

@@ -18,6 +18,7 @@ struct CommentBodyText: View {
         if isEditing {
             VStack(alignment: .leading, spacing: 6) {
                 TextField(L("comments.field"), text: $draft, axis: .vertical)
+                    .followsAccessibilityValue($draft)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...6)

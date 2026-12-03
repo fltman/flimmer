@@ -184,6 +184,7 @@ struct ScriptJournalConflictSheet: View {
             .frame(maxHeight: 360)
             HStack(spacing: 8) {
                 TextField(L("scriptJournal.sheet.branchName"), text: $model.name)
+                    .followsAccessibilityValue($model.name)
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 260)
                     .accessibilityIdentifier("scriptJournal.sheet.branchName")
@@ -281,6 +282,7 @@ struct ScriptJournalGoneSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("scriptJournal.gone.message")
             TextField(L("scriptJournal.gone.name"), text: $model.name)
+                .followsAccessibilityValue($model.name)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("scriptJournal.gone.name")
             ScriptJournalSheetStatus(failure: model.failure, exported: exported, exportError: exportError)

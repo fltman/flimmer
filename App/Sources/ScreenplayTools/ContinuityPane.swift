@@ -453,6 +453,7 @@ private struct CommitField: View {
     var body: some View {
         LabeledContent(title) {
             TextField(title, text: $field.text)
+                .followsAccessibilityValue($field.text)
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .multilineTextAlignment(.leading)

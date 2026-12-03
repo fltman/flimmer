@@ -163,9 +163,11 @@ struct ExportPresetsSheet: View {
             LabeledContent(L("exportPresets.resolution")) {
                 HStack(spacing: 6) {
                     TextField(L("exportPresets.width"), value: binding.width, format: .number.grouping(.never))
+                        .followsAccessibilityValue()
                         .labelsHidden().textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 72)
                     Text("×").foregroundStyle(.secondary)
                     TextField(L("exportPresets.height"), value: binding.height, format: .number.grouping(.never))
+                        .followsAccessibilityValue()
                         .labelsHidden().textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 72)
                     Text(verbatim: "px").foregroundStyle(.secondary)
                 }

@@ -65,6 +65,7 @@ struct ScriptCommentsPanel: View {
             }
             HStack(alignment: .bottom) {
                 TextField(L("comments.field"), text: $newText, prompt: Text(L("scriptComments.placeholder")), axis: .vertical)
+                    .followsAccessibilityValue($newText)
                     .lineLimit(1...4).textFieldStyle(.roundedBorder)
                     .accessibilityLabel(L("scriptComments.new.spoken"))
                     .accessibilityIdentifier("screenplay.comments.newText")
@@ -113,6 +114,7 @@ struct ScriptCommentsPanel: View {
             HStack {
                 TextField(L("comments.reply"), text: Binding(get: { replies[thread.id] ?? "" }, set: { replies[thread.id] = $0 }),
                           prompt: Text(L("comments.reply.placeholder")))
+                    .followsAccessibilityValue(Binding(get: { replies[thread.id] ?? "" }, set: { replies[thread.id] = $0 }))
                     .textFieldStyle(.roundedBorder).font(.callout)
                     .accessibilityLabel(L("scriptComments.reply.spoken"))
                     .onSubmit { Task { await reply(to: thread) } }

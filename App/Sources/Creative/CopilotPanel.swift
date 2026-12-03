@@ -90,6 +90,7 @@ struct CopilotPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .bottom) {
                     TextField(L("copilot.field.placeholder"), text: Binding(get: { model.draft }, set: { model.draft = $0 }), axis: .vertical)
+                        .followsAccessibilityValue(Binding(get: { model.draft }, set: { model.draft = $0 }))
                         .lineLimit(1...5)
                         .textFieldStyle(.plain)
                         .onSubmit { send() }

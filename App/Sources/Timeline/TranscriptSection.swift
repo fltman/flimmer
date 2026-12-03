@@ -102,6 +102,7 @@ struct TranscriptSection: View {
         }
         // action: timeline.sokITranskriptet
         TextField(L("transcript.search"), text: $query)
+            .followsAccessibilityValue($query)
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier("timeline.audio.transcript.search")
         let hits = transcript.search(query)
@@ -115,6 +116,7 @@ struct TranscriptSection: View {
                 if editing == hit.index {
                     // action: timeline.rattaEttOrd
                     TextField(L("transcript.word"), text: $draft)
+                        .followsAccessibilityValue($draft)
                         .onSubmit { Task { await correct(transcript, at: hit.index) } }
                         .accessibilityIdentifier("timeline.audio.transcript.wordField")
                 } else {

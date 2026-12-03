@@ -240,24 +240,28 @@ struct InviteSheet: View {
                 if !hasAccount {
                     field(L("login.name")) {
                         TextField(L("login.name"), text: $name, prompt: Text(L("login.name.prompt")))
+                            .followsAccessibilityValue($name)
                             .textContentType(.name).focused($focus, equals: .name)
                             .accessibilityIdentifier("invite.name")
                     }
                 }
                 field(L("login.email")) {
                     TextField(L("login.email"), text: $email, prompt: Text(L("login.email.prompt")))
+                        .followsAccessibilityValue($email)
                         .textContentType(.username).focused($focus, equals: .email)
                         .disabled(model.lockedEmail != nil)
                         .accessibilityIdentifier("invite.email")
                 }
                 field(hasAccount ? L("login.password") : L("login.newPassword")) {
                     SecureField(L("login.password"), text: $password)
+                        .followsAccessibilityValue($password)
                         .textContentType(hasAccount ? .password : .newPassword).focused($focus, equals: .password)
                         .accessibilityIdentifier("invite.password")
                 }
                 if !hasAccount {
                     field(L("login.repeatPassword")) {
                         SecureField(L("login.repeatPassword"), text: $confirmation)
+                            .followsAccessibilityValue($confirmation)
                             .textContentType(.newPassword).focused($focus, equals: .confirmation)
                             .accessibilityIdentifier("invite.confirmation")
                     }

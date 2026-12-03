@@ -111,6 +111,7 @@ struct TeamChatPanel: View {
                     .help(L("teamChat.sendAsAlert.help"))
                     .accessibilityLabel(L("teamChat.sendAsAlert"))
                 TextField(alert ? L("teamChat.alertPlaceholder") : L("teamChat.placeholder"), text: Binding(get: { draft }, set: { draft = $0 }), axis: .vertical)
+                    .followsAccessibilityValue(Binding(get: { draft }, set: { draft = $0 }))
                     .lineLimit(1...4).textFieldStyle(.plain)
                     .focused($inputFocused)
                     .accessibilityLabel(alert ? L("teamChat.alert.spoken") : L("teamChat.message.spoken"))
@@ -331,10 +332,12 @@ struct ReferencePinsSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TextField(L("referencePins.titleOrNote"), text: $title, prompt: Text(L("referencePins.titleOrNote")))
+                    .followsAccessibilityValue($title)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { Task { await addNote() } }
                 TextField(L("referencePins.link"), text: $link, prompt: Text(L("referencePins.link.prompt")))
+                    .followsAccessibilityValue($link)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 180)

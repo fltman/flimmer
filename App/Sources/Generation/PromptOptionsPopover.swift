@@ -66,6 +66,7 @@ private struct NegativePromptSection: View {
                 // action: prompt.negativPrompt
                 TextField(L("promptInfo.negative"), text: $model.negativePrompt, prompt: Text(L("promptOptions.negative.placeholder")),
                           axis: .vertical)
+                    .followsAccessibilityValue($model.negativePrompt)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...3)
@@ -138,10 +139,12 @@ private struct CustomStylesSection: View {
                 }
             }
             TextField(L("promptOptions.style.name"), text: $name, prompt: Text(L("promptOptions.style.name.placeholder")))
+                .followsAccessibilityValue($name)
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("promptOptions.styleName")
             TextField(L("promptOptions.style.words"), text: $keywords, prompt: Text(L("promptOptions.style.words.placeholder")), axis: .vertical)
+                .followsAccessibilityValue($keywords)
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(1...3)
@@ -259,6 +262,7 @@ private struct CameraBagSection: View {
 
                 HStack(spacing: 8) {
                     TextField(L("promptOptions.preset.name"), text: $presetName, prompt: Text(L("promptOptions.preset.saveAs")))
+                        .followsAccessibilityValue($presetName)
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
                         .onSubmit(savePreset)
@@ -300,6 +304,7 @@ private struct CameraBagSection: View {
             }
             HStack(spacing: 8) {
                 TextField(addPrompt, text: newName, prompt: Text(addPlaceholder))
+                    .followsAccessibilityValue(newName)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(add)

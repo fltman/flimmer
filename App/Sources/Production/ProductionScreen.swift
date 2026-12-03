@@ -552,6 +552,7 @@ private struct CrewForm: View {
                         let symbol = CrewRate.symbol()
                         if let symbol, CrewRate.symbolLeads() { Text(verbatim: symbol).foregroundStyle(.secondary) }
                         TextField(L("production.crew.dailyRate"), text: $rate, prompt: Text(verbatim: "0"))
+                            .followsAccessibilityValue($rate)
                             .labelsHidden().textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 100)
                         if let symbol, !CrewRate.symbolLeads() { Text(verbatim: symbol).foregroundStyle(.secondary) }
                     }

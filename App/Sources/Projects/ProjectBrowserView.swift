@@ -871,6 +871,7 @@ struct NameSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L("common.name")).font(.callout).foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField(L("common.name"), text: Binding(get: { name }, set: { typed = $0 }), prompt: Text(prompt))
+                    .followsAccessibilityValue(Binding(get: { name }, set: { typed = $0 }))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.large)
@@ -882,6 +883,7 @@ struct NameSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("nameSheet.descriptionOptional")).font(.callout).foregroundStyle(.secondary).accessibilityHidden(true)
                     TextField(L("nameSheet.description"), text: $description, prompt: Text(L("nameSheet.descriptionPrompt")), axis: .vertical)
+                        .followsAccessibilityValue($description)
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
                         .lineLimit(2...4)

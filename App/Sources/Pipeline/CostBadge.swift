@@ -202,6 +202,7 @@ struct CostRatesEditor: View {
         Section {
             LabeledContent(L("costRates.elevenLabs.label")) {
                 TextField(L("costRates.elevenLabs.field"), value: rates.elevenLabsField, format: .number.precision(.fractionLength(2...4)), prompt: Text(L("costRates.elevenLabs.none")))
+                    .followsAccessibilityValue()
                     .labelsHidden().textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 90)
             }
             Button(L("costRates.reset")) {

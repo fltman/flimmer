@@ -1152,6 +1152,7 @@ struct EditableText: View {
         // `.labelsHidden()` hides the title from the eye only: it stays the field's spoken name, and a
         // second `.accessibilityLabel` would be read as well (Namn").
         let base = TextField(accessibilityName ?? placeholder, text: $draft.text, prompt: Text(placeholder))
+            .followsAccessibilityValue($draft.text)
             .labelsHidden()
             .lineLimit(1)
             .truncationMode(.tail)
@@ -1727,6 +1728,7 @@ struct CommentsSection: View {
             HStack {
                 // action: shotInspector.skickaKommentar
                 TextField(L("comments.field"), text: text(newTarget), prompt: Text(L("comments.placeholder")), axis: .vertical)
+                    .followsAccessibilityValue(text(newTarget))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...4)
@@ -1756,6 +1758,7 @@ struct CommentsSection: View {
                         HStack {
                             // action: shotInspector.svaraPaKommentar
                             TextField(L("comments.reply.field"), text: text(.reply(commentId: thread.id)), prompt: Text(L("comments.reply.placeholder")))
+                                .followsAccessibilityValue(text(.reply(commentId: thread.id)))
                                 .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                                 .onSubmit { Task { await add(parent: thread.id) } }

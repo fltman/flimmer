@@ -26,7 +26,74 @@ import Testing
         #expect(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.debug.guest.more") == .release)
         #expect(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.debugguest") == .release)
         #expect(!AppIdentity.isGuest(bundleIdentifier: "com.brattoo.flimmer.guest"))
-        #expect(AppIdentity.ownBundleIdentifier(main: "com.brattoo.flimmer.guest") == "com.brattoo.flimmer")
+        // Not a guest, but still a copy of Flimmer under an id of its own: its own Keychain
+        // service, never the release build's (until 2026-12-02 it was given the release build's).
+        #expect(AppIdentity.ownBundleIdentifier(main: "com.brattoo.flimmer.guest") == "com.brattoo.flimmer.guest")
+    }
+
+    /// The Keychain split: the release build keeps the service its users' items are under.
+    @Test func theReleaseBuildKeepsTodaysKeychainService() {
+        #expect(AppIdentity.keychainService(main: "com.brattoo.flimmer") == "com.brattoo.flimmer")
+        #expect(AppIdentity.ownBundleIdentifier(main: "com.brattoo.flimmer") == "com.brattoo.flimmer")
+        #expect(AppIdentity.keychainService(.release) == "com.brattoo.flimmer")
+        #expect(Keychain(service: AppIdentity.keychainService(main: "com.brattoo.flimmer")).service == "com.brattoo.flimmer")
+    }
+
+    /// Every other copy of Flimmer (any id that starts with the release id) gets ITS OWN
+    /// Keychain service: the Debug build, its guest copy, the test passes' own guests (the
+    /// site's, the dark pass's and the ones before them), the release rehearsal's copy, and ids
+    /// that are none of those. No two share one, and none is the release build's or the Debug
+    /// build's (but the Debug build's own).
+    static let otherCopies = [
+        "com.brattoo.flimmer.debug", Self.guest, "com.brattoo.flimmer.rehearsal", "com.brattoo.flimmer.guest",
+        "com.brattoo.flimmer.site.debug.guest", "com.brattoo.flimmer.dark.debug.guest", "com.brattoo.flimmer.hr.debug.guest",
+        "com.brattoo.flimmer.fl.debug.guest", "com.brattoo.flimmer.debug.guest.more", "com.brattoo.flimmer.debugguest",
+        "com.brattoo.flimmer-rehearsal", "com.brattoo.flimmer.UITests.xctrunner",
+    ]
+
+    @Test func everyOtherCopyOfFlimmerHasItsOwnKeychainService() {
+        var services = Set<String>()
+        for id in Self.otherCopies {
+            let service = AppIdentity.keychainService(main: id)
+            #expect(service == id, "\(id) gets \(service)")
+            #expect(service != "com.brattoo.flimmer", "\(id) must never get the release build's items")
+            if id != "com.brattoo.flimmer.debug" { #expect(service != "com.brattoo.flimmer.debug", "\(id) must never get the Debug build's items") }
+            #expect(AppIdentity.isFlimmerCopy(bundleIdentifier: id))
+            services.insert(service)
+        }
+        #expect(services.count == Self.otherCopies.count)
+        #expect(!services.contains("com.brattoo.flimmer"))
+    }
+
+    /// A guest (of any test pass) or a rehearsal copy never resolves to the release service, and
+    /// the store it opens by default is under its own service. The flavour alone would have given
+    /// a pass's guest the Debug build's id and the rehearsal copy the release build's.
+    @Test func aGuestOrRehearsalCopyNeverResolvesToTheReleaseService() {
+        for id in Self.otherCopies where id != "com.brattoo.flimmer.debug" {
+            #expect(AppIdentity.keychainService(main: id) != AppIdentity.keychainService(main: "com.brattoo.flimmer"))
+            #expect(AppIdentity.keychainService(main: id) != AppIdentity.keychainService(main: "com.brattoo.flimmer.debug"))
+            #expect(Keychain(service: AppIdentity.keychainService(main: id), memoryOnly: true).service == id)
+        }
+        #expect(AppIdentity.bundleIdentifier(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.rehearsal")) == "com.brattoo.flimmer")
+        #expect(AppIdentity.bundleIdentifier(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.site.debug.guest")) == "com.brattoo.flimmer.debug")
+        // What is not Flimmer is not a copy of it.
+        for id in ["com.brattoo.glimmer", "com.brattoo.glimmer.debug.guest", "com.apple.dt.xctest.tool", "com.brattoo.flimme", ""] {
+            #expect(!AppIdentity.isFlimmerCopy(bundleIdentifier: id), "\(id)")
+        }
+        #expect(!AppIdentity.isFlimmerCopy(bundleIdentifier: nil))
+    }
+
+    /// The split changes the Keychain service only: the flavour (settings, updates, which
+    /// siblings a copy pairs with) and the sort of build are read as before.
+    @Test func theSplitLeavesFlavourAndSortAlone() {
+        #expect(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.rehearsal") == .release)
+        #expect(SiblingKind(bundleIdentifier: "com.brattoo.flimmer.rehearsal") == .release)
+        #expect(AppFlavor(bundleIdentifier: "com.brattoo.flimmer.site.debug.guest") == .debug)
+        #expect(SiblingKind(bundleIdentifier: "com.brattoo.flimmer.site.debug.guest") == .guest)
+        let key = Data(repeating: 7, count: 32).base64EncodedString()
+        #expect(UpdatePolicy.decide(publicKey: key, arguments: [], environment: [:], bundleIdentifier: "com.brattoo.flimmer.site.debug.guest")
+                == .disabled(.debugBuild))
+        #expect(UpdatePolicy.decide(publicKey: key, arguments: [], environment: [:], bundleIdentifier: "com.brattoo.flimmer.rehearsal") == .enabled)
     }
 
     @Test func theGuestsKeychainServiceIsItsOwnNotTheDebugBuilds() {

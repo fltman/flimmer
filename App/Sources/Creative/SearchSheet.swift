@@ -51,6 +51,7 @@ struct SearchSheet: View {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(L("searchSheet.search"), text: $query.text)
+                    .followsAccessibilityValue($query.text)
                     .textFieldStyle(.plain).font(.title3).focused($focused)
                 // action: sheets.sokTillgangarTextTypDatum
                 Picker(L("common.type"), selection: $query.type) {
@@ -121,6 +122,7 @@ struct SearchSheet: View {
                 HStack {
                     Text(L("searchSheet.selected", count: selection.count)).foregroundStyle(.secondary)
                     TextField(L("searchSheet.tag"), text: $newTag, prompt: Text(L("searchSheet.tag.prompt")))
+                        .followsAccessibilityValue($newTag)
                         .textFieldStyle(.roundedBorder).frame(width: 160)
                         .onSubmit { Task { await tagSelection() } }
                         .accessibilityIdentifier("search.newTag")

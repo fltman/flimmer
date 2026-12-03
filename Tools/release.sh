@@ -10,7 +10,9 @@
 #   4c. the app is notarized (notarytool, NOTARY_PROFILE), stapled and checked with spctl
 #   5. writes build/Flimmer-<version>.zip (+ .sha256), signs it for Sparkle (sign_update)
 #   6. builds build/Flimmer-<version>.dmg, notarizes and staples it (notarytool, NOTARY_PROFILE)
-#   7. writes build/appcast.xml (the Sparkle feed, signed entry for the zip)
+#   7. writes build/appcast.xml (the Sparkle feed, signed entry for the zip), and after it the items of
+#      the feed published before, verbatim (PREVIOUS_APPCAST=<that appcast.xml>; a real release
+#      requires it, or PREVIOUS_APPCAST=none when the feed has no release yet)
 #   8. tags the commit v<version> (annotated, local only – publish with: git push origin v<version>)
 # Nothing is uploaded to the site and nothing is pushed: see docs/RELEASE.md for release day.
 #
@@ -208,6 +210,26 @@ else
     exit 1
   fi
   echo "Släpper Flimmer $VERSION ($BUILD) från $(git rev-parse --short HEAD)"
+fi
+
+# The releases already in the feed. PREVIOUS_APPCAST=<the appcast.xml published before this
+# release> puts its items after the new one, verbatim (Tools/lib/release-steps.zsh,
+# release_previous_items), so the feed keeps every release. A real release requires it, checked
+# here before anything is built: PREVIOUS_APPCAST=none only for a feed with no release before it.
+# A dry run and a rehearsal take it when it is given.
+PREVIOUS_APPCAST=${PREVIOUS_APPCAST:-}
+if [[ "$PREVIOUS_APPCAST" == none ]]; then
+  PREVIOUS_APPCAST=""
+  echo "▸ Tidigare flöde: inget (PREVIOUS_APPCAST=none): appcasten får bara den här releasen"
+elif [[ -n "$PREVIOUS_APPCAST" ]]; then
+  PREVIOUS_APPCAST=${PREVIOUS_APPCAST:A}
+  release_check_previous "$PREVIOUS_APPCAST" "$VERSION" "$BUILD" || exit 2
+  echo "▸ Tidigare flöde: $PREVIOUS_APPCAST ($(xmllint --xpath 'count(/rss/channel/item)' "$PREVIOUS_APPCAST") item, kopieras ordagrant efter $VERSION)"
+elif (( REAL )); then
+  echo "Ange flödet som är publicerat nu, så att appcasten behåller de tidigare releaserna:" >&2
+  echo "  PREVIOUS_APPCAST=<den publicerade appcast.xml> Tools/release.sh …" >&2
+  echo "(PREVIOUS_APPCAST=none bara när ingen release finns i flödet förut.)" >&2
+  exit 2
 fi
 
 # The server checkout the local helper is built from.
@@ -494,7 +516,7 @@ otool -L "$HELPERS/ffmpeg" | tail -n +2 | sed 's/^[[:space:]]*/    /'
 if otool -L "$HELPERS/ffmpeg" "$HELPERS/ffprobe" "$HELPERS/node" | grep -E '^\s' | awk '{ print $1 }' | grep -vcE '^(/usr/lib/|/System/Library/)' >/dev/null; then
   echo "En binär i Contents/Helpers länkar till annat än systembibliotek." >&2; exit 1
 fi
-for doc in THIRD_PARTY_NOTICES.md licenses/ffmpeg/COPYING.LGPLv2.1 licenses/ffmpeg/BUILD.txt licenses/LGPL-2.1.txt licenses/LGPL-2.0.txt licenses/LGPL-3.0.txt licenses/GPL-3.0.txt licenses/MPL-1.1.txt licenses/Apache-2.0.txt licenses/NATIVE-LIBRARIES.txt licenses/native/SOURCES.txt licenses/native/freetype-FTL.txt licenses/native/skia-LICENSE.txt licenses/node/LICENSE licenses/COMPONENTS.txt server/dist/local/main.js server/migrations; do
+for doc in THIRD_PARTY_NOTICES.md licenses/ffmpeg/COPYING.LGPLv2.1 licenses/ffmpeg/BUILD.txt licenses/LGPL-2.1.txt licenses/LGPL-2.0.txt licenses/LGPL-3.0.txt licenses/GPL-3.0.txt licenses/MPL-1.1.txt licenses/MPL-2.0.txt licenses/Apache-2.0.txt licenses/NATIVE-LIBRARIES.txt licenses/native/SOURCES.txt licenses/native/freetype-FTL.txt licenses/native/skia-LICENSE.txt licenses/node/LICENSE licenses/COMPONENTS.txt server/dist/local/main.js server/migrations; do
   [[ -e "$APP/Contents/Resources/$doc" ]] || { echo "Contents/Resources/$doc saknas i bunten." >&2; exit 1; }
 done
 cmp -s THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/THIRD_PARTY_NOTICES.md" || { echo "Buntens THIRD_PARTY_NOTICES.md är inte den incheckade." >&2; exit 1; }
@@ -626,8 +648,9 @@ else
   echo "  (inga docs/release-notes/$VERSION.en.html och .sv.html: uppdateringsfönstret visar inga versionsnyheter)"
 fi
 # Tools/lib/release-steps.zsh: the channel's <link> is the site, the item the signed zip.
+# With PREVIOUS_APPCAST, the earlier releases' items follow the new one, verbatim.
 release_write_appcast "$APPCAST" "$VERSION" "$BUILD" "$MIN_SYSTEM" "${DOWNLOAD_PREFIX}Flimmer-$VERSION.zip" \
-  "$ZIP_LENGTH" "$ED_SIGNATURE" "$NOTE" "$TITLE_SUFFIX" "$NOTES_URL"
+  "$ZIP_LENGTH" "$ED_SIGNATURE" "$NOTE" "$TITLE_SUFFIX" "$NOTES_URL" "$PREVIOUS_APPCAST"
 
 if (( REHEARSAL )); then
   echo "Repetitionen klar (ad hoc, inget notariserat, taggat eller uppladdat; Sparkle-signerat med engångsnyckeln):"

@@ -257,6 +257,7 @@ struct ScriptRewritePanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .bottom) {
                     TextField(L("scriptRewrite.chat.message.spoken"), text: Binding(get: { drafts[chatTarget] }, set: { drafts[chatTarget] = $0 }), prompt: Text(L("scriptRewrite.chat.prompt")), axis: .vertical)
+                        .followsAccessibilityValue(Binding(get: { drafts[chatTarget] }, set: { drafts[chatTarget] = $0 }))
                         .labelsHidden()
                         .lineLimit(1...5).textFieldStyle(.plain)
                         .padding(.horizontal, 8).padding(.vertical, 6)
